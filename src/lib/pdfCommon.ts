@@ -1,4 +1,4 @@
-import { rgb, type PDFDocument, type PDFFont } from 'pdf-lib';
+import { degrees, rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
 import type { Brand, CountryNameLanguage, PDFType, PlacardTemplateOptions } from './types';
 import type { TableSchema } from './tableSchema';
 import { generatePlacardPDF } from './placardGeneration';
@@ -9,6 +9,7 @@ import { resetGenerationProgress } from './stores/progress.svelte';
 import { addWarning, resetWarnings, WarningType } from './stores/warnings.svelte';
 import { resolveTableData } from './dataResolver';
 import fontkit from '@pdf-lib/fontkit';
+import { CDN_ASSETS, cdnProxyUrl } from './cdn';
 
 export interface PageStyles {
 	margin: { left: number; right: number; top: number; bottom: number };
@@ -37,6 +38,89 @@ export async function fetchUint8Array(url: string): Promise<{ img: Uint8Array; t
 	return { img: new Uint8Array(arrayBuffer), type: blob.type };
 }
 
+const imageBytesCache = new Map<string, Promise<Uint8Array>>();
+function loadImageBytes(url: string): Promise<Uint8Array> {
+	let bytes = imageBytesCache.get(url);
+	if (!bytes) {
+		bytes = fetchUint8Array(url).then(({ img }) => img);
+		bytes.catch(() => imageBytesCache.delete(url));
+		imageBytesCache.set(url, bytes);
+	}
+	return bytes;
+}
+
+// Logos are embedded once per document and shared by all its pages.
+const embeddedImages = new WeakMap<PDFDocument, Map<string, Promise<PDFImage>>>();
+/** Embeds the PNG at `url` (e.g. from `cdnProxyUrl()`) into the document once. */
+export function embedPngOnce(pdfDoc: PDFDocument, url: string): Promise<PDFImage> {
+	let docImages = embeddedImages.get(pdfDoc);
+	if (!docImages) {
+		docImages = new Map();
+		embeddedImages.set(pdfDoc, docImages);
+	}
+	let image = docImages.get(url);
+	if (!image) {
+		image = loadImageBytes(url).then((bytes) => pdfDoc.embedPng(bytes));
+		image.catch(() => docImages.delete(url));
+		docImages.set(url, image);
+	}
+	return image;
+}
+
+/**
+ * Draws an image as large as possible inside `box`, keeping its aspect ratio,
+ * centered. With `rotate180` the image is drawn upside down in the same box.
+ */
+export function drawImageContained(
+	page: PDFPage,
+	image: PDFImage,
+	box: { x: number; y: number; width: number; height: number },
+	options: { opacity?: number; rotate180?: boolean } = {}
+) {
+	const scale = Math.min(box.width / image.width, box.height / image.height);
+	const width = image.width * scale;
+	const height = image.height * scale;
+	const x = box.x + (box.width - width) / 2;
+	const y = box.y + (box.height - height) / 2;
+	if (options.rotate180) {
+		// pdf-lib rotates around the anchor point, so anchor at the opposite corner
+		page.drawImage(image, {
+			x: x + width,
+			y: y + height,
+			width,
+			height,
+			rotate: degrees(180),
+			opacity: options.opacity
+		});
+	} else {
+		page.drawImage(image, { x, y, width, height, opacity: options.opacity });
+	}
+}
+
+/**
+ * The DMUN logo used in place of a flag, padded to the 4:3 flag aspect ratio
+ * so it is not distorted when drawn into a flag frame.
+ */
+let dmunFlagImage: Promise<Uint8Array> | undefined;
+function getDmunFlagImage(): Promise<Uint8Array> {
+	dmunFlagImage ??= loadImageBytes(cdnProxyUrl(CDN_ASSETS.dmunLogo)).then(async (bytes) => {
+		const bitmap = await createImageBitmap(new Blob([bytes as BlobPart]));
+		const FLAG_ASPECT = 4 / 3;
+		const width = Math.max(bitmap.width, Math.round(bitmap.height * FLAG_ASPECT));
+		const height = Math.max(bitmap.height, Math.round(bitmap.width / FLAG_ASPECT));
+		const canvas = new OffscreenCanvas(width, height);
+		const ctx = canvas.getContext('2d')!;
+		ctx.fillStyle = '#ffffff';
+		ctx.fillRect(0, 0, width, height);
+		ctx.drawImage(bitmap, (width - bitmap.width) / 2, (height - bitmap.height) / 2);
+		bitmap.close();
+		const blob = await canvas.convertToBlob({ type: 'image/png' });
+		return new Uint8Array(await blob.arrayBuffer());
+	});
+	dmunFlagImage.catch(() => (dmunFlagImage = undefined));
+	return dmunFlagImage;
+}
+
 export async function fetchFinalImageData(
 	rowData: {
 		alternativeImage?: string;
@@ -47,7 +131,7 @@ export async function fetchFinalImageData(
 	try {
 		if (rowData.alternativeImage) {
 			if (rowData.alternativeImage.startsWith('dmun')) {
-				return await fetchUint8Array(`/logo/color/dmun.png`);
+				return { img: await getDmunFlagImage(), type: 'image/png' };
 			}
 			return await fetchUint8Array(`/api/img/${encodeURIComponent(rowData.alternativeImage)}`);
 		} else {
@@ -125,8 +209,7 @@ export async function loadCustomFonts(
 	const hasGlyph = await getOutfitGlyphCheck();
 	const coveredByOutfit = texts.every(
 		(text) =>
-			!text ||
-			Array.from(text).every((char) => /\s/.test(char) || hasGlyph(char.codePointAt(0)!))
+			!text || Array.from(text).every((char) => /\s/.test(char) || hasGlyph(char.codePointAt(0)!))
 	);
 	const family: FontFamily = coveredByOutfit ? 'outfit' : 'inter';
 	const [regular, bold] = await Promise.all([
@@ -164,27 +247,28 @@ export function widthOfTextAtSize(_this: any, font: any, text: string, size: num
 
 export function getBrandInfo(brand: Brand) {
 	// For color badges
+	/** URL of the brand logo PNG; the UN emblem is not on the CDN and lives in `static/` */
 	let brandLogo: string;
 	let primaryColor: string;
 	let conferenceName: string;
 	switch (brand) {
 		case 'MUN-SH':
-			brandLogo = '/logo/color/mun-sh.png';
+			brandLogo = cdnProxyUrl(CDN_ASSETS.brandLogo['MUN-SH']);
 			primaryColor = '#0089E3';
 			conferenceName = `Schleswig-Holstein ${new Date().getFullYear()}`;
 			break;
 		case 'MUNBW':
-			brandLogo = '/logo/color/munbw.png';
+			brandLogo = cdnProxyUrl(CDN_ASSETS.brandLogo.MUNBW);
 			primaryColor = '#0C4695';
 			conferenceName = `Baden-Württemberg ${new Date().getFullYear()}`;
 			break;
-		case "DMUN":
-			brandLogo = '/logo/color/dmun-brand-logo.png';
+		case 'DMUN':
+			brandLogo = cdnProxyUrl(CDN_ASSETS.brandLogo.DMUN);
 			primaryColor = '#01548F'; // DMUN-Blau
 			conferenceName = ``;
 			break;
 		case 'UN':
-			brandLogo = '/logo/color/un-logo.png';
+			brandLogo = '/logo/un-logo.png';
 			primaryColor = '#5b92e5';
 			conferenceName = ``;
 			break;

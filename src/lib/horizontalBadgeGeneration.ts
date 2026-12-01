@@ -4,6 +4,7 @@ import type { Brand } from './types';
 import {
 	type PageStyles,
 	embedImageOnce,
+	drawImageContained,
 	getRowImageUrl,
 	drawBarcode,
 	getBrandInfo,
@@ -139,7 +140,7 @@ class PDFHorizontalBadgeGenerator {
 		const LOGO_OFFSET_Y = 8;
 
 		try {
-			this.page.drawImage(await embedImageOnce(this.pdfDoc, brandLogo), {
+			drawImageContained(this.page, await embedImageOnce(this.pdfDoc, brandLogo), {
 				x: MIDDLE_OF_EMPTY_SPACE - LOGO_IMG_WIDTH / 2,
 				y: IMG_MARGIN_BOTTOM + (IMG_HEIGHT - LOGO_IMG_HEIGHT) / 2 + LOGO_OFFSET_Y,
 				width: LOGO_IMG_WIDTH,

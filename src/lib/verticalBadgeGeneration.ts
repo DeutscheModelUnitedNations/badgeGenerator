@@ -4,6 +4,7 @@ import type { Brand } from './types';
 import {
 	type PageStyles,
 	embedImageOnce,
+	drawImageContained,
 	getRowImageUrl,
 	drawBarcode,
 	getBrandInfo,
@@ -12,6 +13,7 @@ import {
 	loadCustomFonts
 } from './pdfCommon';
 import { WarningType, type GenerationReporter } from './generationEvents';
+import { CDN_ASSETS, cdnProxyUrl } from './cdnAssets';
 
 const defaultStyles: PageStyles = {
 	margin: {
@@ -138,7 +140,7 @@ class PDFVerticalBadgeGenerator {
 		const LOGO_MARGIN_TOP = 10;
 
 		try {
-			this.page.drawImage(await embedImageOnce(this.pdfDoc, brandLogo), {
+			drawImageContained(this.page, await embedImageOnce(this.pdfDoc, brandLogo), {
 				x: CENTERLINE - LOGO_IMG_WIDTH / 2,
 				y: height - LOGO_MARGIN_TOP - LOGO_IMG_HEIGHT,
 				width: LOGO_IMG_WIDTH,
@@ -169,15 +171,19 @@ class PDFVerticalBadgeGenerator {
 		const DMUN_LOGO_HEIGHT = DMUN_LOGO_WIDTH / 2.18;
 		const DMUN_MARGIN_BOTTOM = 10;
 
-		try {
-			this.page.drawImage(await embedImageOnce(this.pdfDoc, '/logo/color/small_dmun.png'), {
-				x: CENTERLINE - DMUN_LOGO_WIDTH / 2,
-				y: DMUN_MARGIN_BOTTOM,
-				width: DMUN_LOGO_WIDTH,
-				height: DMUN_LOGO_HEIGHT
-			});
-		} catch (error) {
-			console.error('Error loading DMUN logo:', error);
+		// The DMUN brand already shows this logo at the top
+		if (this.brand !== 'DMUN') {
+			try {
+				const dmunLogo = await embedImageOnce(this.pdfDoc, cdnProxyUrl(CDN_ASSETS.dmunLogo));
+				drawImageContained(this.page, dmunLogo, {
+					x: CENTERLINE - DMUN_LOGO_WIDTH / 2,
+					y: DMUN_MARGIN_BOTTOM,
+					width: DMUN_LOGO_WIDTH,
+					height: DMUN_LOGO_HEIGHT
+				});
+			} catch (error) {
+				console.error('Error loading DMUN logo:', error);
+			}
 		}
 
 		const TITLE_MARGIN_TOP = 85;

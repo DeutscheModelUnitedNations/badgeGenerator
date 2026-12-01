@@ -4,12 +4,14 @@ import type { Brand, PlacardTemplateOptions } from './types';
 import {
 	type PageStyles,
 	embedImageOnce,
+	drawImageContained,
 	getRowImageUrl,
 	widthOfTextAtSize,
 	drawText,
 	loadCustomFonts
 } from './pdfCommon';
 import { WarningType, type GenerationReporter } from './generationEvents';
+import { CDN_ASSETS, cdnProxyUrl } from './cdnAssets';
 
 const defaultStyles: PageStyles = {
 	margin: {
@@ -129,71 +131,46 @@ class PDFPlacardGenerator {
 			});
 		}
 
-		let brandLogo: string | undefined;
-
-		switch (this.brand) {
-			case 'MUN-SH':
-				brandLogo = '/logo/watermark/mun-sh.png';
-				break;
-			case 'MUNBW':
-				brandLogo = '/logo/watermark/munbw.png';
-				break;
-			case 'DMUN':
-				brandLogo = '/logo/watermark/dmun.png';
-				break;
-		}
-
+		const watermark = this.brand !== 'UN' ? CDN_ASSETS.watermark[this.brand] : undefined;
 
 		const LOGO_DISTANCE_FROM_VERTICAL_MIDDLE = 160;
 		const LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE = 250;
 		const LOGO_IMG_WIDTH = 130;
 		const LOGO_IMG_HEIGHT = 130;
-		const LOGO_IMG_OPACITY = 0.1;
+		// The CDN watermarks are gray (#9C9C9C); 0.25 gives the same faint tone as black at 0.1
+		const LOGO_IMG_OPACITY = 0.25;
 
-		try {
-			if (!brandLogo) {
-				throw new Error('Brand logo not found');
-			}
-			const brandLogoImage = await embedImageOnce(this.pdfDoc, brandLogo);
-			// Top half logos (always draw)
-			this.page.drawImage(brandLogoImage, {
-				x: width / 2 - LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE + LOGO_IMG_WIDTH / 2,
-				y: height / 2 + LOGO_DISTANCE_FROM_VERTICAL_MIDDLE,
-				width: LOGO_IMG_WIDTH,
-				height: LOGO_IMG_HEIGHT,
-				rotate: degrees(180),
-				opacity: LOGO_IMG_OPACITY
-			});
-
-			this.page.drawImage(brandLogoImage, {
-				x: width / 2 + LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE + LOGO_IMG_WIDTH / 2,
-				y: height / 2 + LOGO_DISTANCE_FROM_VERTICAL_MIDDLE,
-				width: LOGO_IMG_WIDTH,
-				height: LOGO_IMG_HEIGHT,
-				rotate: degrees(180),
-				opacity: LOGO_IMG_OPACITY
-			});
-
-			// Bottom half logos - skip if front overlay
-			if (!this.frontOverlayPage) {
-				this.page.drawImage(brandLogoImage, {
-					x: width / 2 - LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE - LOGO_IMG_WIDTH / 2,
-					y: height / 2 - LOGO_DISTANCE_FROM_VERTICAL_MIDDLE,
+		if (watermark) {
+			try {
+				const logo = await embedImageOnce(this.pdfDoc, cdnProxyUrl(watermark));
+				const box = (centerX: number, bottomY: number) => ({
+					x: centerX - LOGO_IMG_WIDTH / 2,
+					y: bottomY,
 					width: LOGO_IMG_WIDTH,
-					height: LOGO_IMG_HEIGHT,
-					opacity: LOGO_IMG_OPACITY
+					height: LOGO_IMG_HEIGHT
 				});
+				const topY = height / 2 + LOGO_DISTANCE_FROM_VERTICAL_MIDDLE - LOGO_IMG_HEIGHT;
+				const bottomY = height / 2 - LOGO_DISTANCE_FROM_VERTICAL_MIDDLE;
+				const leftX = width / 2 - LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE;
+				const rightX = width / 2 + LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE;
 
-				this.page.drawImage(brandLogoImage, {
-					x: width / 2 + LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE - LOGO_IMG_WIDTH / 2,
-					y: height / 2 - LOGO_DISTANCE_FROM_VERTICAL_MIDDLE,
-					width: LOGO_IMG_WIDTH,
-					height: LOGO_IMG_HEIGHT,
-					opacity: LOGO_IMG_OPACITY
-				});
+				// Top half logos (always draw), upside down for the back side of the fold
+				for (const x of [leftX, rightX]) {
+					drawImageContained(this.page, logo, box(x, topY), {
+						opacity: LOGO_IMG_OPACITY,
+						rotate180: true
+					});
+				}
+
+				// Bottom half logos - skip if front overlay
+				if (!this.frontOverlayPage) {
+					for (const x of [leftX, rightX]) {
+						drawImageContained(this.page, logo, box(x, bottomY), { opacity: LOGO_IMG_OPACITY });
+					}
+				}
+			} catch (error) {
+				console.error('Error loading brand logo:', error);
 			}
-		} catch (error) {
-			console.error('Error loading brand logo:', error);
 		}
 
 		const MARGIN_FROM_MIDDLE = 20;

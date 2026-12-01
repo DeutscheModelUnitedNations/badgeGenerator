@@ -34,7 +34,7 @@
 
 		<!-- Reset button -->
 		<button class="btn btn-ghost btn-sm w-full" onclick={onReset}>
-			<i class="fa-sharp fa-solid fa-rotate-left w-4 h-4"></i>
+			<i class="ph-duotone ph-arrow-counter-clockwise w-4 h-4"></i>
 			Zurücksetzen
 		</button>
 	</div>
@@ -42,7 +42,7 @@
 	<!-- Error message -->
 	{#if errorMessage}
 		<div class="alert alert-error text-sm">
-			<i class="fa-sharp fa-solid fa-circle-exclamation w-4 h-4 shrink-0"></i>
+			<i class="ph-duotone ph-warning-circle w-4 h-4 shrink-0"></i>
 			<span>{errorMessage}</span>
 		</div>
 	{/if}
@@ -54,12 +54,12 @@
 				<span class="loading loading-spinner loading-sm"></span>
 				Speichern...
 			{:else}
-				<i class="fa-sharp fa-solid fa-floppy-disk w-4 h-4"></i>
+				<i class="ph-duotone ph-floppy-disk w-4 h-4"></i>
 				Speichern
 			{/if}
 		</button>
 		<button class="btn btn-ghost btn-block" onclick={onCancel} disabled={isSaving}>
-			<i class="fa-sharp fa-solid fa-xmark w-4 h-4"></i>
+			<i class="ph-duotone ph-x w-4 h-4"></i>
 			Abbrechen
 		</button>
 	</div>

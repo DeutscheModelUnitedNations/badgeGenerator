@@ -24,8 +24,8 @@
 	let form = $state(emptySingleEntryForm());
 
 	const modeTabs = [
-		{ mode: 'file', label: 'Datei-Upload', icon: 'fa-file-arrow-up' },
-		{ mode: 'single', label: 'Einzeleingabe', icon: 'fa-keyboard' }
+		{ mode: 'file', label: 'Datei-Upload', icon: 'ph-file-arrow-up' },
+		{ mode: 'single', label: 'Einzeleingabe', icon: 'ph-keyboard' }
 	] as const;
 
 	// Initialize form from session data
@@ -51,7 +51,7 @@
 			class:tab-active={mode === tab.mode}
 			onclick={() => (mode = tab.mode)}
 		>
-			<i class="fa-sharp fa-solid {tab.icon} w-4 h-4 mr-2"></i>
+			<i class="ph-duotone {tab.icon} w-4 h-4 mr-2"></i>
 			{tab.label}
 		</button>
 	{/each}
@@ -66,6 +66,6 @@
 <div class="divider mx-auto w-full max-w-lg"></div>
 
 <a href="/img" class="btn btn-primary w-full max-w-lg">
-	<i class="fa-sharp fa-solid fa-images w-5 h-5"></i>
+	<i class="ph-duotone ph-images w-5 h-5"></i>
 	Bilderliste
 </a>

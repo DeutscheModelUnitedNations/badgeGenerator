@@ -12,9 +12,9 @@
 	let { template = $bindable(), mode = $bindable(), disabled }: Props = $props();
 
 	const modeTabs = [
-		{ title: 'Vorderseite', value: 'front', icon: 'fa-sharp fa-solid fa-image' },
-		{ title: 'Rückseite', value: 'back', icon: 'fa-sharp fa-solid fa-file' },
-		{ title: 'Beides', value: 'both', icon: 'fa-sharp fa-solid fa-copy' }
+		{ title: 'Vorderseite', value: 'front', icon: 'ph-duotone ph-image' },
+		{ title: 'Rückseite', value: 'back', icon: 'ph-duotone ph-file' },
+		{ title: 'Beides', value: 'both', icon: 'ph-duotone ph-copy' }
 	] as const;
 
 	const modeDescriptions: Record<PlacardTemplateMode, string> = {
@@ -53,19 +53,19 @@
 					{disabled}
 					aria-label="Vorlage entfernen"
 				>
-					<i class="fa-sharp fa-solid fa-xmark"></i>
+					<i class="ph-duotone ph-x"></i>
 				</button>
 			{/if}
 		</div>
 
 		{#if template.error}
 			<div class="alert alert-error alert-sm">
-				<i class="fa-sharp fa-solid fa-circle-exclamation"></i>
+				<i class="ph-duotone ph-warning-circle"></i>
 				<span>{template.error}</span>
 			</div>
 		{:else if template.file}
 			<div class="alert alert-success alert-sm">
-				<i class="fa-sharp fa-solid fa-check-circle"></i>
+				<i class="ph-duotone ph-check-circle"></i>
 				<span>Vorlage geladen: {template.file.name} ({template.pageCount}
 					{template.pageCount === 1 ? 'Seite' : 'Seiten'})</span>
 			</div>
@@ -76,7 +76,7 @@
 
 			{#if mode === 'both' && template.pageCount < 2}
 				<div class="alert alert-warning alert-sm">
-					<i class="fa-sharp fa-solid fa-triangle-exclamation"></i>
+					<i class="ph-duotone ph-warning"></i>
 					<span>Für den Modus „Beides“ wird eine PDF mit mindestens 2 Seiten benötigt.</span>
 				</div>
 			{/if}

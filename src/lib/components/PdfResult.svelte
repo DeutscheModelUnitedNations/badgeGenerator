@@ -27,7 +27,7 @@
 	</div>
 {/if}
 <button class="btn btn-primary w-full max-w-lg" onclick={() => downloadUrl(pdfUrl, downloadFilename)}>
-	<i class="fa-sharp fa-solid fa-download w-5 h-5"></i>
+	<i class="ph-duotone ph-download-simple w-5 h-5"></i>
 	PDF herunterladen
 </button>
 <embed src={pdfUrl} type="application/pdf" class="h-[80vh] w-full bg-white" />

@@ -33,9 +33,9 @@
 <!-- Country name language selector (collapsible) -->
 <div class="w-full max-w-5xl mt-4 flex flex-col items-center">
 	<button class="btn btn-sm btn-ghost gap-2" onclick={() => (open = !open)} {disabled}>
-		<i class="fa-sharp fa-solid fa-language w-4 h-4"></i>
+		<i class="ph-duotone ph-translate w-4 h-4"></i>
 		Ländernamen-Sprache: {currentLabel}
-		<i class="fa-sharp fa-solid fa-chevron-{open ? 'up' : 'down'} w-3 h-3"></i>
+		<i class="ph-duotone ph-caret-{open ? 'up' : 'down'} w-3 h-3"></i>
 	</button>
 
 	{#if open}

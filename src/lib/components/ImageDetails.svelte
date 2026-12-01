@@ -38,7 +38,7 @@
 	<div class="flex justify-between items-start mb-4">
 		<h3 class="text-lg font-bold break-all pr-2">{image.title}</h3>
 		<button class="btn btn-ghost btn-sm btn-square" onclick={onClose} aria-label="Close">
-			<i class="fa-sharp fa-solid fa-xmark w-5 h-5"></i>
+			<i class="ph-duotone ph-x w-5 h-5"></i>
 		</button>
 	</div>
 
@@ -53,7 +53,7 @@
 
 	<div class="mt-6 space-y-2">
 		<button class="btn btn-outline btn-block" onclick={onEditClick}>
-			<i class="fa-sharp fa-solid fa-pen-to-square w-4 h-4"></i>
+			<i class="ph-duotone ph-pencil-simple-line w-4 h-4"></i>
 			Bearbeiten
 		</button>
 		<a
@@ -61,7 +61,7 @@
 			download="{image.title}.{image.extension}"
 			class="btn btn-primary btn-block"
 		>
-			<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
+			<i class="ph-duotone ph-download-simple w-4 h-4"></i>
 			Herunterladen
 		</a>
 	</div>

@@ -24,8 +24,8 @@
 	}: Props = $props();
 
 	const viewOptions = [
-		{ mode: 'grid', title: 'Rasteransicht', icon: 'fa-grid-2' },
-		{ mode: 'table', title: 'Listenansicht', icon: 'fa-list' }
+		{ mode: 'grid', title: 'Rasteransicht', icon: 'ph-squares-four' },
+		{ mode: 'table', title: 'Listenansicht', icon: 'ph-list' }
 	] as const;
 </script>
 
@@ -51,7 +51,7 @@
 				onclick={() => onViewMode(option.mode)}
 				title={option.title}
 			>
-				<i class="fa-sharp fa-solid {option.icon} w-4 h-4"></i>
+				<i class="ph-duotone {option.icon} w-4 h-4"></i>
 			</button>
 		{/each}
 	</div>

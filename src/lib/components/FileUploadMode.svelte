@@ -30,7 +30,7 @@
 <h2 class="dmun-h2 w-full max-w-lg">Vorlagen</h2>
 <div class="join w-full max-w-lg">
 	<a href="/sample/badges.csv" download="sample-badges.csv" class="btn btn-primary join-item">
-		<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
+		<i class="ph-duotone ph-download-simple w-4 h-4"></i>
 		Beispiel CSV
 	</a>
 </div>

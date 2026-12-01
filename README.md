@@ -123,7 +123,7 @@ The development server will start at `http://localhost:5173`.
 | `PORT` | Server port | `3000` |
 | `ORIGIN` | Full origin URL for CORS | — |
 | `DATA_DIR` | Directory for SQLite database | `./` |
-| `PUBLIC_CDN_URL` | Asset CDN base URL (the directory containing `manifest.json`), used for logos and Font Awesome | `https://cdn.dmun.de/cdn/` |
+| `PUBLIC_CDN_URL` | Asset CDN base URL (the directory containing `manifest.json`), used for logos and UI images | `https://cdn.dmun.de/cdn/` |
 
 Logos are not bundled; they are loaded from the asset CDN at runtime (see [Logos and the Asset CDN](#logos-and-the-asset-cdn)).
 
@@ -213,11 +213,11 @@ Edit `src/routes/Preview.svelte` and add an entry to the `brandingTabs` array:
 
 ```typescript
 const brandingTabs = [
-  { title: 'MUN-SH', value: 'MUN-SH', icon: 'fa-solid fa-tag' },
-  { title: 'MUNBW', value: 'MUNBW', icon: 'fa-solid fa-tag' },
-  { title: 'DMUN', value: 'DMUN', icon: 'fa-solid fa-tag' },
-  { title: 'United Nations', value: 'UN', icon: 'fa-solid fa-globe' },
-  { title: 'Your Brand', value: 'YOUR-BRAND', icon: 'fa-solid fa-tag' }  // Add this
+  { title: 'MUN-SH', value: 'MUN-SH', icon: 'ph-duotone ph-tag' },
+  { title: 'MUNBW', value: 'MUNBW', icon: 'ph-duotone ph-tag' },
+  { title: 'DMUN', value: 'DMUN', icon: 'ph-duotone ph-tag' },
+  { title: 'United Nations', value: 'UN', icon: 'ph-duotone ph-globe-hemisphere-west' },
+  { title: 'Your Brand', value: 'YOUR-BRAND', icon: 'ph-duotone ph-tag' }  // Add this
 ] as const;
 ```
 

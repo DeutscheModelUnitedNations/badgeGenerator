@@ -48,7 +48,7 @@
 					onclick={action.run}
 					title={action.title}
 				>
-					<i class="fa-sharp fa-solid {action.icon} w-4 h-4"></i>
+					<i class="ph-duotone {action.icon} w-4 h-4"></i>
 				</button>
 			{/each}
 		</div>

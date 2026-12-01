@@ -34,7 +34,7 @@
 	</div>
 {/if}
 <button class="btn btn-primary w-full max-w-lg" onclick={onGenerate}>
-	<i class="fa-sharp fa-solid fa-wand-magic-sparkles w-5 h-5"></i>
+	<i class="ph-duotone ph-magic-wand w-5 h-5"></i>
 	PDF erstellen
 </button>
 <div class="w-auto bg-base-200 p-6">

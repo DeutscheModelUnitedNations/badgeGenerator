@@ -56,25 +56,25 @@ export function imageActionList(image: ImageListItem, actions: ImageActions): Im
 		{
 			label: 'Kopieren',
 			title: 'Titel kopieren',
-			icon: 'fa-copy',
+			icon: 'ph-copy',
 			run: () => actions.onCopy?.(image.title)
 		},
 		{
 			label: 'Download',
 			title: 'Herunterladen',
-			icon: 'fa-download',
+			icon: 'ph-download-simple',
 			run: () => downloadImage(image)
 		},
 		{
 			label: 'Umbenennen',
 			title: 'Umbenennen',
-			icon: 'fa-pen',
+			icon: 'ph-pencil-simple',
 			run: () => actions.onRename?.(image)
 		},
 		{
 			label: 'Löschen',
 			title: 'Löschen',
-			icon: 'fa-trash',
+			icon: 'ph-trash',
 			danger: true,
 			run: () => actions.onDelete?.(image)
 		}

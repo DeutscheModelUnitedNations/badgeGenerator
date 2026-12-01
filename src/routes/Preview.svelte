@@ -19,22 +19,22 @@
 	let { fileData = $bindable() }: Props = $props();
 
 	const typeTabs = [
-		{ title: 'Länderschild', value: 'PLACARD', icon: 'fa-sharp fa-solid fa-sign-hanging' },
-		{ title: 'Namensschild Hochkant', value: 'VERTICAL_BADGE', icon: 'fa-sharp fa-solid fa-address-card' },
-		{ title: 'Namensschild Quer', value: 'HORIZONTAL_BADGE', icon: 'fa-sharp fa-solid fa-id-card' },
-		{ title: 'Flagge', value: 'FLAG', icon: 'fa-sharp fa-solid fa-flag' }
+		{ title: 'Länderschild', value: 'PLACARD', icon: 'ph-duotone ph-signpost' },
+		{ title: 'Namensschild Hochkant', value: 'VERTICAL_BADGE', icon: 'ph-duotone ph-identification-badge' },
+		{ title: 'Namensschild Quer', value: 'HORIZONTAL_BADGE', icon: 'ph-duotone ph-identification-card' },
+		{ title: 'Flagge', value: 'FLAG', icon: 'ph-duotone ph-flag' }
 	] as const;
 
 	const brandingTabs = [
-		{ title: 'MUN-SH', value: 'MUN-SH', icon: 'fa-sharp fa-solid fa-tag' },
-		{ title: 'MUNBW', value: 'MUNBW', icon: 'fa-sharp fa-solid fa-tag' },
-		{ title: 'DMUN', value: 'DMUN', icon: 'fa-sharp fa-solid fa-tag' },
-		{ title: 'United Nations', value: 'UN', icon: 'fa-sharp fa-solid fa-globe' }
+		{ title: 'MUN-SH', value: 'MUN-SH', icon: 'ph-duotone ph-tag' },
+		{ title: 'MUNBW', value: 'MUNBW', icon: 'ph-duotone ph-tag' },
+		{ title: 'DMUN', value: 'DMUN', icon: 'ph-duotone ph-tag' },
+		{ title: 'United Nations', value: 'UN', icon: 'ph-duotone ph-globe-hemisphere-west' }
 	] as const;
 
 	const trimBorderTabs = [
-		{ title: 'Ohne Schnittrand', value: 'HIDE', icon: 'fa-sharp fa-solid fa-border-none' },
-		{ title: 'Mit Schnittrand', value: 'SHOW', icon: 'fa-sharp fa-solid fa-border-all' }
+		{ title: 'Ohne Schnittrand', value: 'HIDE', icon: 'ph-duotone ph-square' },
+		{ title: 'Mit Schnittrand', value: 'SHOW', icon: 'ph-duotone ph-crop' }
 	] as const;
 
 	// Persisted state for type, brand, trim border, and country name language
@@ -74,7 +74,7 @@
 </script>
 
 <button class="btn btn-ghost" onclick={() => (fileData = undefined)}>
-	<i class="fa-sharp fa-solid fa-arrow-left w-5 h-5"></i>
+	<i class="ph-duotone ph-arrow-left w-5 h-5"></i>
 	Zurück
 </button>
 <div class="flex w-full max-w-5xl flex-col gap-4">

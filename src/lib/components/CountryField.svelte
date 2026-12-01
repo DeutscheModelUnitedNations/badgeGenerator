@@ -10,8 +10,8 @@
 	let { form = $bindable(), onSearchCountry, onSearchImage }: Props = $props();
 
 	const inputModes = [
-		{ mode: 'country', label: 'Land', icon: 'fa-flag' },
-		{ mode: 'image', label: 'Bild', icon: 'fa-image' }
+		{ mode: 'country', label: 'Land', icon: 'ph-flag' },
+		{ mode: 'image', label: 'Bild', icon: 'ph-image' }
 	] as const;
 
 	// Reset country fields when switching input mode
@@ -28,7 +28,7 @@
 	<div class={["flex gap-2", extraClass]}>
 		<input type="text" {placeholder} class="input flex-1" {value} readonly />
 		<button type="button" class="btn btn-primary" onclick={onSearch}>
-			<i class="fa-sharp fa-solid fa-magnifying-glass w-4 h-4"></i>
+			<i class="ph-duotone ph-magnifying-glass w-4 h-4"></i>
 			Suchen
 		</button>
 	</div>
@@ -46,7 +46,7 @@
 				class:tab-active={form.countryInputMode === mode}
 				onclick={() => switchMode(mode)}
 			>
-				<i class="fa-sharp fa-solid {icon} w-3 h-3 mr-1"></i>
+				<i class="ph-duotone {icon} w-3 h-3 mr-1"></i>
 				{label}
 			</button>
 		{/each}

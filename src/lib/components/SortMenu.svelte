@@ -23,7 +23,7 @@
 <!-- Sort dropdown -->
 <div class="dropdown dropdown-end">
 	<div tabindex="0" role="button" class="btn btn-ghost gap-2">
-		<i class="fa-sharp fa-solid fa-arrow-up-wide-short w-4 h-4"></i>
+		<i class="ph-duotone ph-sort-descending w-4 h-4"></i>
 		Sortieren
 	</div>
 	<ul class="dropdown-content z-10 menu p-2 bg-base-100 border border-base-300 w-52">

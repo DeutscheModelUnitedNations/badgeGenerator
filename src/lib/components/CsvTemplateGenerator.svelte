@@ -39,7 +39,7 @@
 		onclick={() => downloadTemplateCsv(selectedHeaders)}
 		disabled={selectedHeaders.size === 0}
 	>
-		<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
+		<i class="ph-duotone ph-download-simple w-4 h-4"></i>
 		Vorlage herunterladen
 	</button>
 </div>

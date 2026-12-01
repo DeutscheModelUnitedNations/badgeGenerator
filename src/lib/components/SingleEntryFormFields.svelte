@@ -74,7 +74,7 @@
 	<!-- Submit button -->
 	<button type="submit" class="btn btn-primary w-full" disabled={!canSubmitSingleEntry(form)}>
 		Schild erstellen
-		<i class="fa-sharp fa-solid fa-arrow-right w-4 h-4"></i>
+		<i class="ph-duotone ph-arrow-right w-4 h-4"></i>
 	</button>
 </form>
 

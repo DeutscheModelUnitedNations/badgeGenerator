@@ -12,7 +12,7 @@
 
 {#if images.length === 0}
 	<div class="text-center py-12 text-base-content/60">
-		<i class="fa-sharp fa-solid fa-image fa-3x mb-4 opacity-50"></i>
+		<i class="ph-duotone ph-image text-5xl mb-4 opacity-50"></i>
 		<p class="text-lg font-bold">Keine Bilder gefunden</p>
 		<p class="text-sm mt-1">Lade dein erstes Bild hoch, um loszulegen</p>
 	</div>

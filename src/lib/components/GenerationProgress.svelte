@@ -36,6 +36,6 @@
 	</span>
 </div>
 <button class="btn btn-outline w-full max-w-lg" onclick={onCancel}>
-	<i class="fa-sharp fa-solid fa-xmark w-5 h-5"></i>
+	<i class="ph-duotone ph-x w-5 h-5"></i>
 	Abbrechen
 </button>

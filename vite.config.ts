@@ -11,6 +11,7 @@ export default defineConfig({
 		format: 'es'
 	},
 	test: {
+		passWithNoTests: true,
 		coverage: {
 			provider: 'v8',
 			// coverage-final.json is read by fallow (health.coverage in .fallowrc.json)

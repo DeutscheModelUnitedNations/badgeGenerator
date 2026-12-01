@@ -8,7 +8,7 @@ const VALID_COUNTRY_CODES = new Set([
 ]);
 
 /** Empty values are allowed; the row-level checks below require a code or an image. */
-function isValidCountryCode(value: string | undefined): boolean {
+export function isValidCountryCode(value: string | undefined): boolean {
 	return !value || VALID_COUNTRY_CODES.has(value.toLocaleLowerCase());
 }
 

@@ -1,17 +1,23 @@
 # Badge and Placard Generator
 
-A web-based tool for generating printable name badges and placards for Model United Nations (MUN) conferences. Upload tabular data (CSV, XLSX, or Google Sheets) and generate professional PDFs ready for printing.
+A web-based tool for generating printable name badges and placards for Model United Nations (MUN) conferences. Load a participant list (Excel, CSV or cells pasted from a spreadsheet), check it, pick a design with a live preview, and download print-ready PDFs.
 
 ## Features
 
-- **Three PDF templates**
+- **Four products, generated in one go** (several at once, downloadable as ZIP)
   - Horizontal badge (85mm × 55mm) — for pinning
   - Vertical badge (55mm × 85mm) — for lanyards
   - Placard (A4 landscape) — table display with fold line
-- **Multiple input formats**
-  - CSV files
-  - Excel spreadsheets (XLSX)
-  - Google Sheets (via public link)
+  - Flag (73mm × 55mm) — edge-to-edge flag or image
+- **A4 sheet layout**: badges and flags can be arranged on A4 sheets with cut marks (10 per sheet)
+- **Guided four-step flow**: Daten → Prüfen → Gestalten → Herunterladen
+  - Drag & drop Excel/CSV, or paste cells copied from Excel / Google Sheets
+  - Column mapping with automatic suggestions (German and English headers, separate first/last name columns), remembered per header set
+  - Country codes are derived from country names ("Frankreich" → FR)
+  - Editable review table with inline errors, search, committee filter, row selection (e.g. reprint single badges), undo and CSV export of the corrected data
+  - Live preview of any row, including a "longest name" check
+  - Print hints and clickable generation warnings that jump back to the affected row
+  - The dataset survives a page reload (session storage); design settings are remembered
 - **Built-in customization**
   - Country flags from ISO alpha-2 codes
   - Custom images via image library
@@ -25,12 +31,12 @@ A web-based tool for generating printable name badges and placards for Model Uni
 
 ### Input Data Format
 
-Your data source (CSV, XLSX, or Google Sheets) should contain these columns:
+Column names don't need to match exactly: after uploading you can assign each column, and common German and English headers (`Name`, `Vorname`/`Nachname`, `Land`, `Delegation`, `Ländercode`, `Gremium`, `Ausschuss`, `Pronomen`, …) are recognised automatically. The canonical column names are:
 
 | Column | Required | Description |
 |--------|----------|-------------|
-| `name` | Yes | Person's full name |
-| `countryName` | Yes | Display name (e.g., "Deutschland", "France") |
+| `name` | Yes* | Person's full name |
+| `countryName` | No | Display name (e.g., "Deutschland", "France"); filled in from the code if empty |
 | `countryAlpha2Code` | No* | ISO 3166-1 alpha-2 code (e.g., "DE", "FR") or "UN" |
 | `alternativeImage` | No* | Custom image name from the image library |
 | `committee` | No | Committee name (shown in parentheses after name) |
@@ -38,7 +44,7 @@ Your data source (CSV, XLSX, or Google Sheets) should contain these columns:
 | `id` | No | ID number (generates barcode on vertical badges) |
 | `mediaConsentStatus` | No | `NOT_SET`, `NOT_ALLOWED`, `PARTIALLY_ALLOWED`, `ALLOWED_ALL` |
 
-*Either `countryAlpha2Code` or `alternativeImage` must be provided for each row.
+*Each row needs `name` or `committee`, and either `countryAlpha2Code` or `alternativeImage` (with `countryName`). Problems are shown per cell in the review step and can be fixed there.
 
 ### External Integration
 
@@ -207,19 +213,18 @@ case 'YOUR-BRAND':
 
 Placards pick the watermark from `CDN_ASSETS.watermark[brand]` (step 1); brands without an entry get no watermark.
 
-#### 5. Add UI Tab
+#### 5. Add it to the brand picker
 
-Edit `src/routes/Preview.svelte` and add an entry to the `brandingTabs` array:
+Add an entry to `BRANDS` in `src/lib/ui/products.ts`:
 
 ```typescript
-const brandingTabs = [
-  { title: 'MUN-SH', value: 'MUN-SH', icon: 'ph-duotone ph-tag' },
-  { title: 'MUNBW', value: 'MUNBW', icon: 'ph-duotone ph-tag' },
-  { title: 'DMUN', value: 'DMUN', icon: 'ph-duotone ph-tag' },
-  { title: 'United Nations', value: 'UN', icon: 'ph-duotone ph-globe-hemisphere-west' },
-  { title: 'Your Brand', value: 'YOUR-BRAND', icon: 'ph-duotone ph-tag' }  // Add this
-] as const;
+export const BRANDS = [
+  // …
+  { value: 'YOUR-BRAND', title: 'Your Brand', subtitle: 'Your Conference' }
+];
 ```
+
+The picker shows the logo from `CDN_ASSETS.brandLogo[brand]`.
 
 ### Removing DMUN-Specific Elements
 
@@ -228,10 +233,7 @@ If you want to remove Deutsche Model United Nations branding entirely:
 1. **Remove unwanted brands** from `src/lib/types.ts` (Brand type) and related switch statements
 2. **Remove the hardcoded DMUN logo** on vertical badges:
    - In `src/lib/verticalBadgeGeneration.ts`, remove the block that draws `CDN_ASSETS.dmunLogo` at the bottom of badges
-3. **Update the default brand** in `src/routes/Preview.svelte` (line 24):
-   ```typescript
-   const brandState = persistedState<Brand>('badge-generator-brand', 'YOUR-BRAND');
-   ```
+3. **Update the default brand** in `DEFAULT_DESIGN` (`src/lib/ui/designSettings.ts`)
 4. **Point `PUBLIC_CDN_URL` to your own CDN** and update the paths in `src/lib/cdn.ts` (including the header logos in `src/routes/+layout.svelte`)
 
 ### Changing UI Language
@@ -243,9 +245,10 @@ The user interface is written in German. To translate:
 3. Update validation messages in `src/lib/tableSchema.ts`
 
 Key files with translatable strings:
-- `src/routes/Start.svelte` — form labels and instructions
-- `src/routes/Preview.svelte` — tab labels
-- `src/lib/tableSchema.ts` — validation error messages
+- `src/lib/components/wizard/` — the four steps of the generator
+- `src/lib/ui/rowValidation.ts` — validation messages in the review step
+- `src/lib/ui/products.ts` — product descriptions and print hints
+- `src/lib/tableSchema.ts` — schema validation messages
 - `src/lib/pdfCommon.ts` — warning messages
 
 ---
@@ -253,13 +256,12 @@ Key files with translatable strings:
 ## Architecture Overview
 
 ```
-Input (CSV/XLSX/Google Sheets)
-    → Start.svelte (data upload + validation)
-    → Zod schema validation (tableSchema.ts)
-    → Preview.svelte (select PDF type + brand)
-    → PDFPreviewer.svelte (orchestrates generation)
-    → PDF Generator (placardGeneration.ts / verticalBadgeGeneration.ts / horizontalBadgeGeneration.ts)
-    → Download
+Input (XLSX/CSV/pasted cells)
+    → DataStep (parse + column mapping: spreadsheet.ts, columnMapping.ts)
+    → ReviewStep (editable table, row validation: rowValidation.ts)
+    → DesignStep (products, brand, print options, live preview)
+    → DownloadStep (one Web Worker run per product → generatePDF.ts → generator, optional A4 imposition)
+    → Download (single PDFs or ZIP)
 ```
 
 ### Key Modules
@@ -271,7 +273,9 @@ Input (CSV/XLSX/Google Sheets)
 | `src/lib/placardGeneration.ts` | A4 placard generator (2-sided design) |
 | `src/lib/verticalBadgeGeneration.ts` | 55mm × 85mm lanyard badge |
 | `src/lib/horizontalBadgeGeneration.ts` | 85mm × 55mm pin badge |
-| `src/lib/stores/` | Svelte 5 stores for progress and warnings |
+| `src/lib/stores/wizard.svelte.ts` | State of the four-step flow (dataset, validation, design settings) |
+| `src/lib/components/wizard/` | The step components |
+| `src/lib/imposition.ts` | Arranges badge/flag pages on A4 sheets with cut marks |
 | `src/lib/cdn.ts` | Asset CDN configuration and logo paths |
 | `src/routes/api/img/` | Custom image upload/retrieval API |
 | `src/routes/api/cdn/` | Same-origin proxy for CDN images used in PDFs |
@@ -292,7 +296,7 @@ See the [Customization Guide](#customization-guide) above for step-by-step instr
 
 ### Can I remove unused brands?
 
-Yes. Remove the brand from the `Brand` type in `src/lib/types.ts`, delete the corresponding cases from switch statements in `pdfCommon.ts` and `placardGeneration.ts`, remove the UI tab entry from `Preview.svelte`, and delete the unused logo files from `static/logo/`.
+Yes. Remove the brand from the `Brand` type in `src/lib/types.ts`, delete the corresponding cases from switch statements in `pdfCommon.ts` and `placardGeneration.ts`, remove its entry from `BRANDS` in `src/lib/ui/products.ts`, and delete the unused logo files from `static/logo/`.
 
 ### How do I deploy behind a reverse proxy?
 

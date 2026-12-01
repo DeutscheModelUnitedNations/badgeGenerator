@@ -103,3 +103,36 @@ describe('generatePDF output', () => {
 		).rejects.toThrow('PDF type not supported');
 	});
 });
+
+describe('generatePDF sheet layout', () => {
+	const pageSizes = async (bytes: Uint8Array) => {
+		const { PDFDocument } = await import('pdf-lib');
+		return (await PDFDocument.load(bytes)).getPages().map((p) => {
+			const { width, height } = p.getSize();
+			return [Math.round(width), Math.round(height)];
+		});
+	};
+
+	it('arranges badges on A4 sheets', async () => {
+		const bytes = await generatePDF({
+			fileData: rows,
+			brand: 'DMUN',
+			type: 'VERTICAL_BADGE',
+			sheetLayout: 'a4'
+		});
+		expect(await pageSizes(bytes)).toEqual([[842, 595]]);
+	});
+
+	it('keeps placards on their own pages', async () => {
+		const bytes = await generatePDF({
+			fileData: rows.slice(0, 2),
+			brand: 'DMUN',
+			type: 'PLACARD',
+			sheetLayout: 'a4'
+		});
+		expect(await pageSizes(bytes)).toEqual([
+			[842, 595],
+			[842, 595]
+		]);
+	});
+});

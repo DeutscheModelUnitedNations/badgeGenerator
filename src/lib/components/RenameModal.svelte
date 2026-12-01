@@ -72,15 +72,15 @@
 {#if image}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-neutral/80 p-4"
 		onclick={handleBackdropClick}
 		onkeydown={handleKeydown}
 		role="dialog"
 		aria-modal="true"
 		tabindex="-1"
 	>
-		<div class="bg-base-100 rounded-lg shadow-xl max-w-md w-full p-6">
-			<h3 class="text-lg font-semibold mb-4">Bild umbenennen</h3>
+		<div class="bg-base-100 max-w-md w-full p-6">
+			<h3 class="text-lg font-bold mb-4">Bild umbenennen</h3>
 
 			<form onsubmit={handleSubmit}>
 				<div class="form-control">
@@ -110,7 +110,7 @@
 						{#if isSubmitting}
 							<span class="loading loading-spinner loading-sm"></span>
 						{:else}
-							<i class="fa-solid fa-check w-4 h-4"></i>
+							<i class="fa-sharp fa-solid fa-check w-4 h-4"></i>
 						{/if}
 						Speichern
 					</button>

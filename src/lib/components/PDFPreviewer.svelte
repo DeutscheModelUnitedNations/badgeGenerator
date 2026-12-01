@@ -97,7 +97,7 @@
 				<strong>Der Prozess kann je nach Seitenanzahl mehrere Minuten in Anspruch nehmen.</strong
 				><br />Manchmal hängt der Fortschrittsbalken gerade bei vielen Seiten bei oder kurz vor
 				100%. Bitte warten, bis das PDF angezeigt wird. Wenn die Seite abstürzt, lohnt es sich, auf
-				"warten" zu klicken.
+				„Warten“ zu klicken.
 			</span>
 		</div>
 	{:else if pdfUrl === ''}
@@ -113,12 +113,12 @@
 			</div>
 		{/if}
 		<button class="btn btn-primary w-full max-w-lg" disabled={loading} onclick={generate}>
-			<i class="fa-solid fa-wand-magic-sparkles w-5 h-5"></i>
-			Generate PDF
+			<i class="fa-sharp fa-solid fa-wand-magic-sparkles w-5 h-5"></i>
+			PDF erstellen
 		</button>
-		<div class="alert w-auto">
+		<div class="w-auto bg-base-200 p-6">
 			<div class="grid grid-cols-2 items-center gap-2">
-				<div class="col-span-2 font-bold">Datensatz</div>
+				<div class="col-span-2 dmun-h3">Datensatz</div>
 				<div>Anzahl:</div>
 				<div class="badge">{fileData.length}</div>
 				<div>Mit Flagge:</div>
@@ -157,9 +157,9 @@
 				link.click();
 			}}
 		>
-			<i class="fa-solid fa-download w-5 h-5"></i>
-			Download PDF
+			<i class="fa-sharp fa-solid fa-download w-5 h-5"></i>
+			PDF herunterladen
 		</button>
-		<embed src={pdfUrl} type="application/pdf" class=" h-[80vh] w-full rounded-lg bg-white" />
+		<embed src={pdfUrl} type="application/pdf" class="h-[80vh] w-full bg-white" />
 	{/if}
 </div>

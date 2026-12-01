@@ -38,7 +38,7 @@
 	}
 </script>
 
-<div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow">
+<div class="card bg-base-200">
 	<button
 		type="button"
 		class="relative group cursor-pointer w-full"
@@ -54,7 +54,7 @@
 		<div
 			class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
 		>
-			<i class="fa-solid fa-magnifying-glass-plus text-white text-3xl"></i>
+			<i class="fa-sharp fa-solid fa-magnifying-glass-plus text-white text-3xl"></i>
 		</div>
 	</button>
 
@@ -78,30 +78,30 @@
 		<div class="card-actions justify-end mt-2">
 			<div class="dropdown dropdown-end">
 				<div tabindex="0" role="button" class="btn btn-ghost btn-xs">
-					<i class="fa-solid fa-ellipsis-vertical w-4 h-4"></i>
+					<i class="fa-sharp fa-solid fa-ellipsis-vertical w-4 h-4"></i>
 				</div>
-				<ul class="dropdown-content z-10 menu p-2 shadow bg-base-100 rounded-box w-40">
+				<ul class="dropdown-content z-10 menu p-2 bg-base-100 border border-base-300 w-40">
 					<li>
 						<button onclick={() => onCopy?.(image.title)}>
-							<i class="fa-solid fa-copy w-4 h-4"></i>
+							<i class="fa-sharp fa-solid fa-copy w-4 h-4"></i>
 							Kopieren
 						</button>
 					</li>
 					<li>
 						<button onclick={handleDownload}>
-							<i class="fa-solid fa-download w-4 h-4"></i>
+							<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
 							Download
 						</button>
 					</li>
 					<li>
 						<button onclick={() => onRename?.(image)}>
-							<i class="fa-solid fa-pen w-4 h-4"></i>
+							<i class="fa-sharp fa-solid fa-pen w-4 h-4"></i>
 							Umbenennen
 						</button>
 					</li>
 					<li>
 						<button class="text-error" onclick={() => onDelete?.(image)}>
-							<i class="fa-solid fa-trash w-4 h-4"></i>
+							<i class="fa-sharp fa-solid fa-trash w-4 h-4"></i>
 							Löschen
 						</button>
 					</li>

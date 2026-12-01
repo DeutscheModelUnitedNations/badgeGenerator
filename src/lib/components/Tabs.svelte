@@ -12,7 +12,7 @@
 	let { tabs, activeTab = $bindable(), disabled = false }: Props = $props();
 </script>
 
-<div role="tablist" class="tabs-box tabs w-full">
+<div role="tablist" class="tabs-box tabs w-full max-w-5xl">
 	{#each tabs as { title, value, icon }}
 		<button
 			role="tab"

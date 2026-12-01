@@ -15,10 +15,10 @@
 	let { fileData = $bindable() }: Props = $props();
 
 	const typeTabs = [
-		{ title: 'Länderschild', value: 'PLACARD', icon: 'fa-solid fa-sign-hanging' },
-		{ title: 'Namensschild Hochkant', value: 'VERTICAL_BADGE', icon: 'fa-solid fa-address-card' },
-		{ title: 'Namensschild Quer', value: 'HORIZONTAL_BADGE', icon: 'fa-solid fa-id-card' },
-		{ title: 'Flagge', value: 'FLAG', icon: 'fa-solid fa-flag' }
+		{ title: 'Länderschild', value: 'PLACARD', icon: 'fa-sharp fa-solid fa-sign-hanging' },
+		{ title: 'Namensschild Hochkant', value: 'VERTICAL_BADGE', icon: 'fa-sharp fa-solid fa-address-card' },
+		{ title: 'Namensschild Quer', value: 'HORIZONTAL_BADGE', icon: 'fa-sharp fa-solid fa-id-card' },
+		{ title: 'Flagge', value: 'FLAG', icon: 'fa-sharp fa-solid fa-flag' }
 	] as const;
 
 	// Persisted state for type, brand, trim border, and country name language
@@ -46,8 +46,8 @@
 	const languageOptions: { code: CountryNameLanguage; label: string }[] = [
 		{ code: 'deu', label: 'Deutsch' },
 		{ code: 'eng', label: 'English' },
-		{ code: 'fra', label: 'Francais' },
-		{ code: 'spa', label: 'Espanol' },
+		{ code: 'fra', label: 'Français' },
+		{ code: 'spa', label: 'Español' },
 		{ code: 'ita', label: 'Italiano' },
 		{ code: 'pol', label: 'Polski' },
 		{ code: 'nld', label: 'Nederlands' },
@@ -62,15 +62,15 @@
 	let showLanguageSelector = $state(false);
 
 	const brandingTabs = [
-		{ title: 'MUN-SH', value: 'MUN-SH', icon: 'fa-solid fa-tag' },
-		{ title: 'MUNBW', value: 'MUNBW', icon: 'fa-solid fa-tag' },
-		{ title: 'DMUN', value: 'DMUN', icon: 'fa-solid fa-tag' },
-		{ title: 'United Nations', value: 'UN', icon: 'fa-solid fa-globe' }
+		{ title: 'MUN-SH', value: 'MUN-SH', icon: 'fa-sharp fa-solid fa-tag' },
+		{ title: 'MUNBW', value: 'MUNBW', icon: 'fa-sharp fa-solid fa-tag' },
+		{ title: 'DMUN', value: 'DMUN', icon: 'fa-sharp fa-solid fa-tag' },
+		{ title: 'United Nations', value: 'UN', icon: 'fa-sharp fa-solid fa-globe' }
 	] as const;
 
 	const trimBorderTabs = [
-		{ title: 'Ohne Schnittrand', value: 'HIDE', icon: 'fa-solid fa-border-none' },
-		{ title: 'Mit Schnittrand', value: 'SHOW', icon: 'fa-solid fa-border-all' }
+		{ title: 'Ohne Schnittrand', value: 'HIDE', icon: 'fa-sharp fa-solid fa-border-none' },
+		{ title: 'Mit Schnittrand', value: 'SHOW', icon: 'fa-sharp fa-solid fa-border-all' }
 	] as const;
 
 	// Template state (non-persisted since PDF needs re-upload each session)
@@ -81,9 +81,9 @@
 	let templatePageCount = $state<number>(0);
 
 	const templateModeTabs = [
-		{ title: 'Vorderseite', value: 'front', icon: 'fa-solid fa-image' },
-		{ title: 'Ruckseite', value: 'back', icon: 'fa-solid fa-file' },
-		{ title: 'Beides', value: 'both', icon: 'fa-solid fa-copy' }
+		{ title: 'Vorderseite', value: 'front', icon: 'fa-sharp fa-solid fa-image' },
+		{ title: 'Rückseite', value: 'back', icon: 'fa-sharp fa-solid fa-file' },
+		{ title: 'Beides', value: 'both', icon: 'fa-sharp fa-solid fa-copy' }
 	] as const;
 
 	async function handleTemplateUpload(event: Event) {
@@ -145,10 +145,13 @@
 </script>
 
 <button class="btn btn-ghost" onclick={() => (fileData = undefined)}>
-	<i class="fa-solid fa-arrow-left w-5 h-5"></i>
+	<i class="fa-sharp fa-solid fa-arrow-left w-5 h-5"></i>
 	Zurück
 </button>
-<h1 class="text-4xl">Generator</h1>
+<div class="flex w-full max-w-5xl flex-col gap-4">
+	<span class="dmun-stripe"></span>
+	<h1 class="text-4xl font-extralight text-base-content sm:text-5xl">Generator</h1>
+</div>
 <Tabs tabs={typeTabs} bind:activeTab={type} disabled={loading} />
 {#if type !== 'FLAG'}
 	<Tabs tabs={brandingTabs} bind:activeTab={brand} disabled={loading} />
@@ -165,13 +168,13 @@
 		onclick={() => showLanguageSelector = !showLanguageSelector}
 		disabled={loading}
 	>
-		<i class="fa-solid fa-language w-4 h-4"></i>
+		<i class="fa-sharp fa-solid fa-language w-4 h-4"></i>
 		Ländernamen-Sprache: {languageOptions.find(l => l.code === countryNameLanguage)?.label ?? 'Deutsch'}
-		<i class="fa-solid fa-chevron-{showLanguageSelector ? 'up' : 'down'} w-3 h-3"></i>
+		<i class="fa-sharp fa-solid fa-chevron-{showLanguageSelector ? 'up' : 'down'} w-3 h-3"></i>
 	</button>
 
 	{#if showLanguageSelector}
-		<div class="mt-2 p-3 border border-base-300 rounded-lg bg-base-200">
+		<div class="mt-2 bg-base-200 p-4">
 			<p class="text-sm text-base-content/70 mb-2">
 				Sprache für automatisch generierte Ländernamen (wenn countryName in den Daten fehlt)
 			</p>
@@ -193,8 +196,8 @@
 </div>
 
 {#if type === 'PLACARD'}
-	<div class="w-full max-w-5xl mt-4 p-4 border border-base-300 rounded-lg bg-base-200">
-		<h3 class="font-bold mb-2">Vorlage (optional)</h3>
+	<div class="w-full max-w-5xl mt-4 bg-base-200 p-6">
+		<h3 class="dmun-h3 mb-2">Vorlage (optional)</h3>
 		<p class="text-sm text-base-content/70 mb-3">
 			Lade eine PDF-Vorlage hoch, die als Hintergrund oder Rückseite verwendet wird.
 		</p>
@@ -210,19 +213,19 @@
 				/>
 				{#if templateFile}
 					<button class="btn btn-ghost btn-sm" onclick={clearTemplate} disabled={loading} aria-label="Vorlage entfernen">
-						<i class="fa-solid fa-xmark"></i>
+						<i class="fa-sharp fa-solid fa-xmark"></i>
 					</button>
 				{/if}
 			</div>
 
 			{#if templateError}
 				<div class="alert alert-error alert-sm">
-					<i class="fa-solid fa-circle-exclamation"></i>
+					<i class="fa-sharp fa-solid fa-circle-exclamation"></i>
 					<span>{templateError}</span>
 				</div>
 			{:else if templateFile}
 				<div class="alert alert-success alert-sm">
-					<i class="fa-solid fa-check-circle"></i>
+					<i class="fa-sharp fa-solid fa-check-circle"></i>
 					<span>Vorlage geladen: {templateFile.name} ({templatePageCount} {templatePageCount === 1 ? 'Seite' : 'Seiten'})</span>
 				</div>
 
@@ -240,8 +243,8 @@
 
 				{#if templateMode === 'both' && templatePageCount < 2}
 					<div class="alert alert-warning alert-sm">
-						<i class="fa-solid fa-triangle-exclamation"></i>
-						<span>Für den Modus "Beides" wird eine PDF mit mindestens 2 Seiten benötigt.</span>
+						<i class="fa-sharp fa-solid fa-triangle-exclamation"></i>
+						<span>Für den Modus „Beides“ wird eine PDF mit mindestens 2 Seiten benötigt.</span>
 					</div>
 				{/if}
 			{/if}

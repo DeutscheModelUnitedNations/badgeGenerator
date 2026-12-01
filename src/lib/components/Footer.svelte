@@ -2,23 +2,26 @@
 	import { configPublic } from '../../config/public';
 </script>
 
-<div class="flex w-full flex-col items-center justify-center gap-2 p-10 text-center">
-	<div class="flex flex-col gap-2 text-sm">
-		<a href="/" class="hover:underline">Home</a>
-		<a href="https://dmun.de/impressum" class="hover:underline">Impressum / Datenschutz</a>
+<footer class="w-full bg-base-200 text-base-content">
+	<div class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-10 text-sm sm:flex-row sm:justify-between">
+		<div class="flex flex-col gap-2">
+			<span class="dmun-stripe"></span>
+			<p class="font-bold">Deutsche Model United Nations e.V.</p>
+			<p>
+				Copyright © 2024–{new Date().getFullYear()}
+				<a href="https://github.com/deutschemodelunitednations" class="link link-hover"
+					><i class="fa-brands fa-github"></i> Deutsche Model United Nations e.V.</a
+				>
+				| <a href="https://github.com/strehk" class="link link-hover"><i class="fa-brands fa-github"></i> Tade Strehk</a>
+			</p>
+			<p>In Deutschland entwickelt</p>
+		</div>
+		<div class="flex flex-col gap-2 sm:items-end">
+			<a href="/" class="link link-hover">Startseite</a>
+			<a href="https://dmun.de/impressum" class="link link-hover">Impressum | Datenschutz</a>
+			<p class="mt-2 font-mono text-xs text-base-content/70">
+				Version: {configPublic.PUBLIC_VERSION ?? 'dev'} | SHA: {configPublic.PUBLIC_SHA ?? 'n/a'}
+			</p>
+		</div>
 	</div>
-	<div class="mt-6 text-sm">
-		Copyright © 2024–{new Date().getFullYear()}
-		<a href="https://github.com/deutschemodelunitednations" class="hover:underline"
-			><i class="fa-brands fa-github"></i> Deutsche Model United Nations e.V.</a
-		>
-		/ <a href="https://github.com/strehk" class="hover:underline"><i class="fa-brands fa-github"></i> Tade Strehk</a>
-	</div>
-	<div class="text-sm ">Made with ❤️ in Germany</div>
-	<div class="mt-4 text-sm">
-		Version: {configPublic.PUBLIC_VERSION ?? 'dev'}
-	</div>
-	<div class="text-sm">
-		SHA: {configPublic.PUBLIC_SHA ?? 'n/a'}
-	</div>
-</div>
+</footer>

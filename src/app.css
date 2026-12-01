@@ -5,3 +5,76 @@
 @plugin "daisyui";
 @import '@deutschemodelunitednations/corporate-identity/css/theme/dmun-light';
 @import '@deutschemodelunitednations/corporate-identity/css/theme/dmun-dark';
+
+/*
+ * DMUN Corporate Design: everything is square. The package ships a 2px radius
+ * on interactive chrome; the guidelines want 0 on every control, so it is
+ * overridden for both themes (the dark theme sits in a prefers-color-scheme
+ * block with higher specificity, hence !important).
+ */
+:root,
+[data-theme] {
+	--radius-field: 0 !important;
+	--radius-selector: 0 !important;
+	--radius-box: 0 !important;
+}
+
+@layer base {
+	html {
+		hyphens: auto;
+	}
+
+	/* Focus: 2px DMUN-Blau outline with 2px offset */
+	:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+}
+
+@layer components {
+	/* Motion and feedback per guidelines: opacity fade, no colour shifts */
+	.btn {
+		transition: opacity 150ms cubic-bezier(0.2, 0, 0.2, 1);
+	}
+	.btn:not(:disabled):not(.btn-ghost):hover {
+		opacity: 0.82;
+	}
+	.btn:not(:disabled):not(.btn-ghost):active {
+		opacity: 0.68;
+	}
+}
+
+@layer utilities {
+	/* Der Akzentstreifen – the one rounded shape in the system */
+	.dmun-stripe {
+		display: block;
+		height: 0.5rem;
+		width: 4rem;
+		border-radius: 9999px;
+		background-color: var(--color-accent);
+	}
+
+	/* Überschrift 1 – Bold, DMUN-Blau (white on dark) */
+	.dmun-h1 {
+		font-weight: 700;
+		font-size: 1.6875rem;
+		line-height: 1.1;
+		color: var(--color-primary);
+	}
+
+	/* Überschrift 2 – Light, DMUN-Blau */
+	.dmun-h2 {
+		font-weight: 300;
+		font-size: 1.25rem;
+		line-height: 1.2;
+		color: var(--color-primary);
+	}
+
+	/* Überschrift 3 – Bold, ink */
+	.dmun-h3 {
+		font-weight: 700;
+		font-size: 1rem;
+		line-height: 1.2;
+		color: var(--color-base-content);
+	}
+}

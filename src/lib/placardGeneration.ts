@@ -63,7 +63,12 @@ class PDFPlacardGenerator {
 	}
 
 	protected async initialize(): Promise<void> {
-		const fonts = await loadCustomFonts(this.pdfDoc);
+		const fonts = await loadCustomFonts(this.pdfDoc, [
+			this.rowData.name,
+			this.rowData.committee,
+			this.rowData.countryName,
+			this.rowData.pronouns
+		]);
 		this.helvetica = fonts.regular;
 		this.helveticaBold = fonts.bold;
 		// Change to landscape by switching width and height

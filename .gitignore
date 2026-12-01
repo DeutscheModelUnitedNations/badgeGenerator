@@ -26,3 +26,7 @@ vite.config.ts.timestamp-*
 !/static/flags/.gitkeep
 
 db.sqlite
+
+# Test coverage (read by fallow)
+/coverage
+/coverage-*

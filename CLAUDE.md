@@ -9,9 +9,13 @@ bun run dev          # Start development server with hot reload
 bun run build        # Production build (runs prepareFlags.ts then vite build)
 bun run check        # Type checking with svelte-check
 bun run check:watch  # Type checking in watch mode
+bun run test         # Unit/component tests (vitest)
+bun run test:coverage # Tests + coverage/coverage-final.json (used by fallow)
 bun run format       # Format code with Prettier
 bun run lint         # Check code formatting
 bun run preview      # Preview production build
+bun run fallow       # Full fallow analysis (dead code, duplication, health)
+bun run fallow:audit # Gate only what this branch changed (same as CI + pre-push)
 ```
 
 ## Architecture Overview
@@ -41,11 +45,15 @@ Input (CSV/XLSX)
 - **`src/lib/placardGeneration.ts`** - A4 placard generator (2-page design)
 - **`src/lib/verticalBadgeGeneration.ts`** - 155.91 x 241mm lanyard badge
 - **`src/lib/horizontalBadgeGeneration.ts`** - 241 x 155.91mm pin badge
+- **`src/lib/pdfPageGenerator.ts`** / **`src/lib/badgeGenerator.ts`** - Shared base classes (`RowPageGenerator`, `TextPageGenerator`, `BadgeGenerator`) and `generateRowPages()` that every generator extends
+- **`src/lib/server/`** - Server-only helpers: promisified sqlite (`db.ts`), sessions, image queries/rendering, CORS handle
+- **`src/lib/ui/`** - Plain TS logic used by the Svelte components (country search, single-entry form, spreadsheet parsing, image API)
 - **`src/lib/stores/`** - Svelte 5 stores for progress tracking and validation warnings
 
 ### PDF Generator Pattern
 
 Each generator uses async class lifecycle:
+
 1. `constructor()` - Initialize
 2. `initialize()` - Embed fonts, create page
 3. `generateContent()` - Draw images, text, branding
@@ -54,6 +62,14 @@ Each generator uses async class lifecycle:
 Generators run inside a Web Worker, so they must not touch the DOM (`document`, canvas) or import Svelte stores (`*.svelte.ts`). Report progress/warnings through the `GenerationReporter` passed in; the UI forwards them to the stores.
 
 Embed images with `embedImageOnce(pdfDoc, url)`, never `pdfDoc.embedPng/embedJpg` per page: pdf-lib compresses every embedded image during `save()`, so per-page embedding of the same logo/flag made `save()` freeze the browser and bloated the PDFs.
+
+### Code Quality Gate
+
+[fallow](https://fallow.tools) (config: `.fallowrc.json`) runs `fallow audit` as a lefthook pre-push hook (`lefthook.yml`, installed by `bun install`) and in CI (`.github/workflows/fallow.yml`). The audit uses `--gate new-only`, so only findings introduced by the branch fail; pre-existing findings are reported as context. Complexity (CRAP) scores use measured test coverage, so run `bun run test:coverage` before `fallow`/`fallow audit`; the hook and CI do this.
+
+### Tests
+
+vitest, configured in `vite.config.ts` with two projects: `*.svelte.test.ts` run in jsdom with `@testing-library/svelte` (client), all other `*.test.ts` run in node (server/lib). Tests live next to the code they test.
 
 ### API Routes
 

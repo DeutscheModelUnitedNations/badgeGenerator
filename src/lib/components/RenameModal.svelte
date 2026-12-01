@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { ImageListItem } from '$lib/types';
+	import { errorMessage } from '$lib/ui/format';
+	import Modal from './Modal.svelte';
 
 	interface Props {
 		image: ImageListItem | null;
@@ -20,102 +22,70 @@
 		}
 	});
 
-	async function handleSubmit(e: Event) {
-		e.preventDefault();
-
-		if (!image) return;
-
-		const trimmedTitle = newTitle.trim();
-
-		if (!trimmedTitle) {
-			error = 'Der Titel darf nicht leer sein';
-			return;
-		}
-
-		if (trimmedTitle === image.title) {
-			onClose();
-			return;
-		}
-
+	async function rename(oldTitle: string, title: string) {
 		isSubmitting = true;
 		error = '';
-
 		try {
-			await onRename(image.title, trimmedTitle);
+			await onRename(oldTitle, title);
 			onClose();
 		} catch (e) {
-			if (e instanceof Error) {
-				error = e.message;
-			} else {
-				error = 'Ein Fehler ist aufgetreten';
-			}
+			error = errorMessage(e);
 		} finally {
 			isSubmitting = false;
 		}
 	}
 
-	function handleKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') {
+	async function handleSubmit(e: Event) {
+		e.preventDefault();
+		if (!image) return;
+		const trimmedTitle = newTitle.trim();
+		if (!trimmedTitle) {
+			error = 'Der Titel darf nicht leer sein';
+		} else if (trimmedTitle === image.title) {
 			onClose();
-		}
-	}
-
-	function handleBackdropClick(e: MouseEvent) {
-		if (e.target === e.currentTarget) {
-			onClose();
+		} else {
+			await rename(image.title, trimmedTitle);
 		}
 	}
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
-
 {#if image}
-	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-neutral/80 p-4"
-		onclick={handleBackdropClick}
-		onkeydown={handleKeydown}
-		role="dialog"
-		aria-modal="true"
-		tabindex="-1"
-	>
-		<div class="bg-base-100 max-w-md w-full p-6">
-			<h3 class="text-lg font-bold mb-4">Bild umbenennen</h3>
+	<Modal {onClose} panelClass="bg-base-100 max-w-md w-full p-6">
+		<h3 class="text-lg font-bold mb-4">Bild umbenennen</h3>
 
-			<form onsubmit={handleSubmit}>
-				<div class="form-control">
+		<form onsubmit={handleSubmit}>
+			<div class="form-control">
+				<label class="label" for="rename-input">
+					<span class="label-text">Neuer Name</span>
+				</label>
+				<input
+					id="rename-input"
+					type="text"
+					class="input input-bordered w-full {error ? 'input-error' : ''}"
+					bind:value={newTitle}
+					placeholder="Bildname eingeben"
+					disabled={isSubmitting}
+				/>
+				{#if error}
 					<label class="label" for="rename-input">
-						<span class="label-text">Neuer Name</span>
+						<span class="label-text-alt text-error">{error}</span>
 					</label>
-					<input
-						id="rename-input"
-						type="text"
-						class="input input-bordered w-full {error ? 'input-error' : ''}"
-						bind:value={newTitle}
-						placeholder="Bildname eingeben"
-						disabled={isSubmitting}
-					/>
-					{#if error}
-						<label class="label" for="rename-input">
-							<span class="label-text-alt text-error">{error}</span>
-						</label>
-					{/if}
-				</div>
+				{/if}
+			</div>
 
-				<div class="flex justify-end gap-2 mt-6">
-					<button type="button" class="btn btn-ghost" onclick={onClose} disabled={isSubmitting}>
-						Abbrechen
-					</button>
-					<button type="submit" class="btn btn-primary" disabled={isSubmitting}>
-						{#if isSubmitting}
-							<span class="loading loading-spinner loading-sm"></span>
-						{:else}
-							<i class="ph-duotone ph-check w-4 h-4"></i>
-						{/if}
-						Speichern
-					</button>
-				</div>
-			</form>
-		</div>
-	</div>
+			<div class="flex justify-end gap-2 mt-6">
+				<button type="button" class="btn btn-ghost" onclick={onClose} disabled={isSubmitting}>
+					Abbrechen
+				</button>
+				<button type="submit" class="btn btn-primary" disabled={isSubmitting}>
+					{#if isSubmitting}
+						<span class="loading loading-spinner loading-sm"></span>
+					{:else}
+						<i class="ph-duotone ph-check w-4 h-4"></i>
+					{/if}
+					Speichern
+				</button>
+			</div>
+		</form>
+	</Modal>
 {/if}

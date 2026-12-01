@@ -1,0 +1,13 @@
+# Git hooks managed by lefthook (https://lefthook.dev).
+# Installed automatically by `bun install` (see the `prepare` script).
+
+pre-push:
+  piped: true
+  jobs:
+    - name: tests with coverage
+      # Also writes coverage/coverage-final.json for fallow's CRAP scores
+      run: bun run test:coverage
+    - name: fallow audit
+      # Gates only findings introduced on this branch compared with its
+      # upstream / origin's default branch; inherited findings don't block.
+      run: bunx fallow audit

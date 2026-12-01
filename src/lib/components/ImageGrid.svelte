@@ -1,16 +1,13 @@
 <script lang="ts">
 	import type { ImageListItem } from '$lib/types';
+	import type { ImageActions } from '$lib/ui/format';
 	import ImageCard from './ImageCard.svelte';
 
-	interface Props {
+	interface Props extends ImageActions {
 		images: ImageListItem[];
-		onPreview?: (image: ImageListItem) => void;
-		onRename?: (image: ImageListItem) => void;
-		onDelete?: (image: ImageListItem) => void;
-		onCopy?: (title: string) => void;
 	}
 
-	let { images, onPreview, onRename, onDelete, onCopy }: Props = $props();
+	let { images, ...actions }: Props = $props();
 </script>
 
 {#if images.length === 0}
@@ -22,7 +19,7 @@
 {:else}
 	<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
 		{#each images as image (image.title)}
-			<ImageCard {image} {onPreview} {onRename} {onDelete} {onCopy} />
+			<ImageCard {image} {...actions} />
 		{/each}
 	</div>
 {/if}

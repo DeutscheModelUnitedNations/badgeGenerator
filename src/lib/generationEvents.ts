@@ -6,8 +6,7 @@
 
 export enum WarningType {
 	SUPERSET = 'SUPERSET',
-	IMAGE = 'IMAGE',
-	TEXT = 'TEXT'
+	IMAGE = 'IMAGE'
 }
 
 export interface Warning {

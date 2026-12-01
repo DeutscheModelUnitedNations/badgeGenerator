@@ -1,316 +1,183 @@
-import { PDFDocument, rgb, PageSizes, PDFPage, PDFFont, degrees, PDFEmbeddedPage } from 'pdf-lib';
+import { PDFDocument, rgb, PageSizes, degrees, type PDFEmbeddedPage, type PDFImage } from 'pdf-lib';
 import type { ResolvedTableRow, ResolvedTableSchema } from './dataResolver';
 import type { Brand, PlacardTemplateOptions } from './types';
-import {
-	type PageStyles,
-	embedImageOnce,
-	drawImageContained,
-	getRowImageUrl,
-	widthOfTextAtSize,
-	drawText,
-	loadCustomFonts
-} from './pdfCommon';
-import { WarningType, type GenerationReporter } from './generationEvents';
+import { drawImageContained, type Box } from './pdfCommon';
+import type { GenerationReporter } from './generationEvents';
 import { CDN_ASSETS, cdnProxyUrl } from './cdnAssets';
+import { TextPageGenerator, generateRowPages } from './pdfPageGenerator';
 
-const defaultStyles: PageStyles = {
-	margin: {
-		left: 40,
-		right: 40,
-		top: 40,
-		bottom: 40
-	},
-	colors: {
-		gray: { r: 0.5, g: 0.5, b: 0.5 },
-		black: { r: 0, g: 0, b: 0 },
-		blue: { r: 0, g: 0.478, b: 1 } // RGB value for a bright blue color (approximating the PDF)
-	},
-	fontSize: {
-		title: 36,
-		heading: 24,
-		normal: 11
-	},
-	lineHeight: {
-		normal: 1.2
-	}
-};
+const PAGE_MARGIN = 40;
+const MEDIA_CONSENT_CIRCLE_RADIUS = 5;
+const MEDIA_CONSENT_MARGIN_TO_MIDDLE = 20;
 
-class PDFPlacardGenerator {
-	pdfDoc: PDFDocument;
-	page!: PDFPage;
-	styles: PageStyles;
-	helvetica!: PDFFont;
-	helveticaBold!: PDFFont;
-	rowData!: ResolvedTableRow;
-	brand!: Brand;
-	rowNumber!: number;
-	frontOverlayPage?: PDFEmbeddedPage;
-	reporter: GenerationReporter;
+const LOGO_DISTANCE_FROM_VERTICAL_MIDDLE = 160;
+const LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE = 250;
+const LOGO_IMG_WIDTH = 130;
+const LOGO_IMG_HEIGHT = 130;
+// The CDN watermarks are gray (#9C9C9C); 0.25 gives the same faint tone as black at 0.1
+const LOGO_IMG_OPACITY = 0.25;
+
+const FLAG_MARGIN_FROM_MIDDLE = 20;
+const FLAG_WIDTH = 200;
+const FLAG_HEIGHT = 150;
+
+const NAME_DISTANCE_FROM_MIDDLE = 270;
+const TITLE_DISTANCE_FROM_MIDDLE = 225;
+
+/**
+ * A4 landscape placard, folded along the horizontal middle. The top half is
+ * drawn upside down so it reads correctly from the back. With a front
+ * overlay (template), the bottom half shows the template instead.
+ */
+class PDFPlacardGenerator extends TextPageGenerator {
+	protected readonly pageSize: [number, number] = [PageSizes.A4[1], PageSizes.A4[0]];
+	protected readonly fontSize = { title: 36, heading: 24, normal: 11 };
 
 	constructor(
 		pdfDoc: PDFDocument,
-		styles = defaultStyles,
 		rowData: ResolvedTableRow,
-		brand: Brand,
 		rowNumber: number,
 		reporter: GenerationReporter,
-		frontOverlayPage?: PDFEmbeddedPage
+		readonly brand: Brand,
+		readonly frontOverlayPage?: PDFEmbeddedPage
 	) {
-		this.pdfDoc = pdfDoc;
-		this.reporter = reporter;
-		this.styles = styles;
-		this.rowData = rowData;
-		this.brand = brand;
-		this.rowNumber = rowNumber;
-		this.frontOverlayPage = frontOverlayPage;
+		super(pdfDoc, rowData, rowNumber, reporter);
 	}
 
-	protected async initialize(): Promise<void> {
-		const fonts = await loadCustomFonts(this.pdfDoc, [
-			this.rowData.name,
-			this.rowData.committee,
-			this.rowData.countryName,
-			this.rowData.pronouns
-		]);
-		this.helvetica = fonts.regular;
-		this.helveticaBold = fonts.bold;
-		// Change to landscape by switching width and height
-		this.page = this.pdfDoc.addPage([PageSizes.A4[1], PageSizes.A4[0]]);
+	/** The bottom half is only drawn if no front overlay replaces it. */
+	private get drawsBottomHalf(): boolean {
+		return !this.frontOverlayPage;
 	}
 
 	async generateContent(): Promise<void> {
-		const { width, height } = this.page.getSize();
+		this.drawFrontOverlay();
+		this.drawMediaConsentDots();
+		await this.drawWatermarks();
+		await this.drawFlags();
+		this.drawTexts();
+		this.drawFoldLine();
+	}
 
-		// If we have a front overlay, draw it aligned to the bottom of the page
-		// Scale to fit width, align at y=0 so it grows upward
-		if (this.frontOverlayPage) {
-			const overlayDims = this.frontOverlayPage.scale(1);
-			// Scale to fit the page width
-			const scale = width / overlayDims.width;
-
-			const scaledWidth = overlayDims.width * scale;
-			const scaledHeight = overlayDims.height * scale;
-
-			// Center horizontally, align to bottom (y=0)
-			const x = (width - scaledWidth) / 2;
-			const y = 0;
-
-			this.page.drawPage(this.frontOverlayPage, {
-				x,
-				y,
-				width: scaledWidth,
-				height: scaledHeight
-			});
-		}
-
-		// Media Consent Circles - only draw on bottom half if no front overlay
-		const MEDIA_CONSENT_CIRCLE_RADIUS = 5;
-		const MEDIA_CONSENT_MARGIN_TO_MIDDLE = 20;
-		if (this.rowData.mediaConsentStatus !== 'ALLOWED_ALL') {
-			// Bottom half circle - skip if front overlay
-			if (!this.frontOverlayPage) {
-				this.page.drawCircle({
-					color:
-						this.rowData.mediaConsentStatus === 'PARTIALLY_ALLOWED'
-							? rgb(1, 0.647, 0)
-							: rgb(0, 0.502, 1),
-					size: MEDIA_CONSENT_CIRCLE_RADIUS * 2,
-					x: width - this.styles.margin.right - MEDIA_CONSENT_CIRCLE_RADIUS,
-					y: height / 2 - MEDIA_CONSENT_MARGIN_TO_MIDDLE - MEDIA_CONSENT_CIRCLE_RADIUS
-				});
-			}
-			// Top half circle - always draw
-			this.page.drawCircle({
-				color:
-					this.rowData.mediaConsentStatus === 'PARTIALLY_ALLOWED'
-						? rgb(1, 0.647, 0)
-						: rgb(0, 0.502, 1),
-				size: MEDIA_CONSENT_CIRCLE_RADIUS * 2,
-				x: this.styles.margin.left + MEDIA_CONSENT_CIRCLE_RADIUS,
-				y: height / 2 + MEDIA_CONSENT_MARGIN_TO_MIDDLE + MEDIA_CONSENT_CIRCLE_RADIUS
-			});
-		}
-
-		const watermark = this.brand !== 'UN' ? CDN_ASSETS.watermark[this.brand] : undefined;
-
-		const LOGO_DISTANCE_FROM_VERTICAL_MIDDLE = 160;
-		const LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE = 250;
-		const LOGO_IMG_WIDTH = 130;
-		const LOGO_IMG_HEIGHT = 130;
-		// The CDN watermarks are gray (#9C9C9C); 0.25 gives the same faint tone as black at 0.1
-		const LOGO_IMG_OPACITY = 0.25;
-
-		if (watermark) {
-			try {
-				const logo = await embedImageOnce(this.pdfDoc, cdnProxyUrl(watermark));
-				const box = (centerX: number, bottomY: number) => ({
-					x: centerX - LOGO_IMG_WIDTH / 2,
-					y: bottomY,
-					width: LOGO_IMG_WIDTH,
-					height: LOGO_IMG_HEIGHT
-				});
-				const topY = height / 2 + LOGO_DISTANCE_FROM_VERTICAL_MIDDLE - LOGO_IMG_HEIGHT;
-				const bottomY = height / 2 - LOGO_DISTANCE_FROM_VERTICAL_MIDDLE;
-				const leftX = width / 2 - LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE;
-				const rightX = width / 2 + LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE;
-
-				// Top half logos (always draw), upside down for the back side of the fold
-				for (const x of [leftX, rightX]) {
-					drawImageContained(this.page, logo, box(x, topY), {
-						opacity: LOGO_IMG_OPACITY,
-						rotate180: true
-					});
-				}
-
-				// Bottom half logos - skip if front overlay
-				if (!this.frontOverlayPage) {
-					for (const x of [leftX, rightX]) {
-						drawImageContained(this.page, logo, box(x, bottomY), { opacity: LOGO_IMG_OPACITY });
-					}
-				}
-			} catch (error) {
-				console.error('Error loading brand logo:', error);
-			}
-		}
-
-		const MARGIN_FROM_MIDDLE = 20;
-		const IMG_WIDTH = 200;
-		const IMG_HEIGHT = 150;
-
-		const imgPosCommon = {
-			width: IMG_WIDTH,
-			height: IMG_HEIGHT
-		};
-
-		const img1Pos = {
-			x: width / 2 + IMG_WIDTH / 2,
-			y: height / 2 + IMG_HEIGHT + MARGIN_FROM_MIDDLE,
-			rotate: degrees(180),
-			...imgPosCommon
-		};
-		const img2Pos = {
-			x: width / 2 - IMG_WIDTH / 2,
-			y: height / 2 - IMG_HEIGHT - MARGIN_FROM_MIDDLE,
-			...imgPosCommon
-		};
-
-		try {
-			const flagImage = await embedImageOnce(this.pdfDoc, getRowImageUrl(this.rowData));
-			// Top half flag (always draw)
-			this.page.drawImage(flagImage, img1Pos);
-			// Bottom half flag - skip if front overlay
-			if (!this.frontOverlayPage) {
-				this.page.drawImage(flagImage, img2Pos);
-			}
-		} catch (error) {
-			console.warn('Error loading flag:', error);
-			this.reporter.warning({
-				type: WarningType.IMAGE,
-				message: 'Flagge / Bild konnte nicht geladen werden. Ist das Bild verfügbar?',
-				path: [
-					`${this.rowNumber}`,
-					this.rowData.alternativeImage ? 'alternativeImage' : 'countryAlpha2Code'
-				]
-			});
-		}
-
-		// Top half flag border (always draw)
-		this.page.drawRectangle({
-			...img1Pos,
-			borderColor: rgb(0, 0, 0),
-			borderWidth: 1
+	/** Front overlay scaled to the page width, aligned to the bottom of the page. */
+	private drawFrontOverlay(): void {
+		if (!this.frontOverlayPage) return;
+		const { width } = this.page.getSize();
+		const overlayDims = this.frontOverlayPage.scale(1);
+		const scale = width / overlayDims.width;
+		const scaledWidth = overlayDims.width * scale;
+		const scaledHeight = overlayDims.height * scale;
+		this.page.drawPage(this.frontOverlayPage, {
+			x: (width - scaledWidth) / 2,
+			y: 0,
+			width: scaledWidth,
+			height: scaledHeight
 		});
-		// Bottom half flag border - skip if front overlay
-		if (!this.frontOverlayPage) {
-			this.page.drawRectangle({
-				...img2Pos,
-				borderColor: rgb(0, 0, 0),
-				borderWidth: 1
+	}
+
+	private drawMediaConsentDots(): void {
+		const { width, height } = this.page.getSize();
+		const r = MEDIA_CONSENT_CIRCLE_RADIUS;
+		if (this.drawsBottomHalf) {
+			this.drawMediaConsentDot(
+				{ x: width - PAGE_MARGIN - r, y: height / 2 - MEDIA_CONSENT_MARGIN_TO_MIDDLE - r },
+				r
+			);
+		}
+		this.drawMediaConsentDot(
+			{ x: PAGE_MARGIN + r, y: height / 2 + MEDIA_CONSENT_MARGIN_TO_MIDDLE + r },
+			r
+		);
+	}
+
+	/** Faint brand logos left and right of the flag, on both halves. */
+	private async drawWatermarks(): Promise<void> {
+		if (this.brand === 'UN') return;
+		await this.drawOptionalImage(cdnProxyUrl(CDN_ASSETS.watermark[this.brand]), (logo) =>
+			this.drawWatermarkLogos(logo)
+		);
+	}
+
+	private drawWatermarkLogos(logo: PDFImage): void {
+		const { width, height } = this.page.getSize();
+		const box = (centerX: number, bottomY: number): Box => ({
+			x: centerX - LOGO_IMG_WIDTH / 2,
+			y: bottomY,
+			width: LOGO_IMG_WIDTH,
+			height: LOGO_IMG_HEIGHT
+		});
+		const topY = height / 2 + LOGO_DISTANCE_FROM_VERTICAL_MIDDLE - LOGO_IMG_HEIGHT;
+		const bottomY = height / 2 - LOGO_DISTANCE_FROM_VERTICAL_MIDDLE;
+		const xs = [
+			width / 2 - LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE,
+			width / 2 + LOGO_DISTANCE_FROM_HORIZONTAL_MIDDLE
+		];
+		for (const x of xs) {
+			drawImageContained(this.page, logo, box(x, topY), {
+				opacity: LOGO_IMG_OPACITY,
+				rotate180: true
 			});
 		}
-
-		const nameText = this.rowData.committee
-			? `${this.rowData.name} (${this.rowData.committee})`
-			: this.rowData.name;
-		const NAME_DISTANCE_FROM_MIDDLE = 270;
-
-		// Bottom half name - skip if front overlay
-		if (!this.frontOverlayPage) {
-			drawText(
-				this,
-				this.helvetica,
-				nameText,
-				{
-					x:
-						width / 2 -
-						widthOfTextAtSize(this, this.helvetica, nameText, this.styles.fontSize.heading) / 2,
-					y: height / 2 - NAME_DISTANCE_FROM_MIDDLE,
-					size: this.styles.fontSize.heading
-				},
-				[`${this.rowNumber}`, 'name']
-			);
+		if (!this.drawsBottomHalf) return;
+		for (const x of xs) {
+			drawImageContained(this.page, logo, box(x, bottomY), { opacity: LOGO_IMG_OPACITY });
 		}
-		// Top half name (always draw)
-		drawText(
-			this,
-			this.helvetica,
-			nameText,
-			{
-				x:
-					width / 2 +
-					widthOfTextAtSize(this, this.helvetica, nameText, this.styles.fontSize.heading) / 2,
-				y: height / 2 + NAME_DISTANCE_FROM_MIDDLE,
-				size: this.styles.fontSize.heading,
-				rotate: degrees(180)
-			},
-			[`${this.rowNumber}`, 'name']
-		);
+	}
 
-		const TITLE_DISTANCE_FROM_MIDDLE = 225;
-		// Bottom half country name - skip if front overlay
-		if (!this.frontOverlayPage) {
-			drawText(
-				this,
-				this.helveticaBold,
-				this.rowData.countryName,
-				{
-					x:
-						width / 2 -
-						widthOfTextAtSize(
-							this,
-							this.helveticaBold,
-							this.rowData.countryName,
-							this.styles.fontSize.title
-						) /
-							2,
-					y: height / 2 - TITLE_DISTANCE_FROM_MIDDLE,
-					size: this.styles.fontSize.title
-				},
-				[`${this.rowNumber}`, 'countryName']
-			);
+	/** The row's flag with a border, upside down on top and upright on the bottom. */
+	private async drawFlags(): Promise<void> {
+		const { width, height } = this.page.getSize();
+		const size = { width: FLAG_WIDTH, height: FLAG_HEIGHT };
+		const top = {
+			x: width / 2 + FLAG_WIDTH / 2,
+			y: height / 2 + FLAG_HEIGHT + FLAG_MARGIN_FROM_MIDDLE,
+			rotate: degrees(180),
+			...size
+		};
+		const bottom = {
+			x: width / 2 - FLAG_WIDTH / 2,
+			y: height / 2 - FLAG_HEIGHT - FLAG_MARGIN_FROM_MIDDLE,
+			...size
+		};
+		const positions = this.drawsBottomHalf ? [top, bottom] : [top];
+
+		await this.drawRowImage((flag) => {
+			for (const position of positions) this.page.drawImage(flag, position);
+		}, 'Flagge / Bild konnte nicht geladen werden. Ist das Bild verfügbar?');
+
+		for (const position of positions) {
+			this.page.drawRectangle({ ...position, borderColor: rgb(0, 0, 0), borderWidth: 1 });
 		}
-		// Top half country name (always draw)
-		drawText(
-			this,
-			this.helveticaBold,
-			this.rowData.countryName,
-			{
-				x:
-					width / 2 +
-					widthOfTextAtSize(
-						this,
-						this.helveticaBold,
-						this.rowData.countryName,
-						this.styles.fontSize.title
-					) /
-						2,
-				y: height / 2 + TITLE_DISTANCE_FROM_MIDDLE,
-				size: this.styles.fontSize.title,
-				rotate: degrees(180)
-			},
-			[`${this.rowNumber}`, 'countryName']
-		);
+	}
 
+	/** Name and country name, upright on the bottom half and upside down on top. */
+	private drawTexts(): void {
+		const middle = this.page.getSize().height / 2;
+		const texts = [
+			{
+				font: this.regularFont,
+				text: this.nameText,
+				distance: NAME_DISTANCE_FROM_MIDDLE,
+				size: this.fontSize.heading,
+				column: 'name'
+			},
+			{
+				font: this.boldFont,
+				text: this.rowData.countryName,
+				distance: TITLE_DISTANCE_FROM_MIDDLE,
+				size: this.fontSize.title,
+				column: 'countryName'
+			}
+		];
+		for (const { font, text, distance, size, column } of texts) {
+			if (this.drawsBottomHalf) {
+				this.drawCenteredText(font, text, { y: middle - distance, size }, column);
+			}
+			this.drawCenteredText(font, text, { y: middle + distance, size, rotated: true }, column);
+		}
+	}
+
+	private drawFoldLine(): void {
+		const { width, height } = this.page.getSize();
 		this.page.drawLine({
 			start: { x: 0, y: height / 2 },
 			end: { x: width, y: height / 2 },
@@ -318,12 +185,22 @@ class PDFPlacardGenerator {
 			color: rgb(0.95, 0.95, 0.95)
 		});
 	}
+}
 
-	public async generate(): Promise<PDFPage> {
-		await this.initialize();
-		await this.generateContent();
-		return this.page;
-	}
+/**
+ * Embeds the template pages: the first page as front overlay (modes `front`
+ * and `both`) and the back page (first page for `back`, second for `both`).
+ */
+async function loadPlacardTemplate(pdfDoc: PDFDocument, options?: PlacardTemplateOptions) {
+	if (!options) return {};
+	const templateDoc = await PDFDocument.load(options.templateBytes);
+	const usesFront = options.mode !== 'back';
+	const backPageIndex = { front: undefined, back: 0, both: 1 }[options.mode];
+
+	const [frontOverlayPage] = usesFront ? await pdfDoc.embedPdf(templateDoc, [0]) : [];
+	const hasBackPage = backPageIndex !== undefined && backPageIndex < templateDoc.getPageCount();
+	const [backPage] = hasBackPage ? await pdfDoc.embedPdf(templateDoc, [backPageIndex]) : [];
+	return { frontOverlayPage, backPage };
 }
 
 export async function generatePlacardPDF(
@@ -332,49 +209,18 @@ export async function generatePlacardPDF(
 	reporter: GenerationReporter,
 	templateOptions?: PlacardTemplateOptions
 ): Promise<Uint8Array> {
-	try {
-		const pdfDoc = await PDFDocument.create();
+	const pdfDoc = await PDFDocument.create();
+	const { frontOverlayPage, backPage } = await loadPlacardTemplate(pdfDoc, templateOptions);
 
-		// Load and prepare template if provided
-		let frontOverlayPage: PDFEmbeddedPage | undefined;
-		let backPage: PDFEmbeddedPage | undefined;
-
-		if (templateOptions) {
-			const templateDoc = await PDFDocument.load(templateOptions.templateBytes);
-
-			// Embed front overlay page if mode is 'front' or 'both'
-			if (templateOptions.mode === 'front' || templateOptions.mode === 'both') {
-				const [embeddedPage] = await pdfDoc.embedPdf(templateDoc, [0]);
-				frontOverlayPage = embeddedPage;
-			}
-
-			// Embed the back page once and draw it after every placard, so its
-			// resources are stored a single time instead of copied per row.
-			if (templateOptions.mode === 'back' || templateOptions.mode === 'both') {
-				const backPageIndex = templateOptions.mode === 'back' ? 0 : 1;
-				if (backPageIndex < templateDoc.getPageCount()) {
-					[backPage] = await pdfDoc.embedPdf(templateDoc, [backPageIndex]);
-				}
-			}
+	return generateRowPages(
+		pdfDoc,
+		fileData,
+		reporter,
+		(row, i) => new PDFPlacardGenerator(pdfDoc, row, i, reporter, brand, frontOverlayPage),
+		// The back page is embedded once and drawn after every placard, so its
+		// resources are stored a single time instead of copied per row.
+		() => {
+			if (backPage) pdfDoc.addPage([backPage.width, backPage.height]).drawPage(backPage);
 		}
-
-		for (let i = 0; i < fileData.length; i++) {
-			const row = fileData[i];
-			const generator = new PDFPlacardGenerator(pdfDoc, defaultStyles, row, brand, i, reporter, frontOverlayPage);
-			await generator.generate();
-
-			// Insert back page after each placard if template mode is 'back' or 'both'
-			if (backPage) {
-				pdfDoc.addPage([backPage.width, backPage.height]).drawPage(backPage);
-			}
-
-			reporter.progress(i + 1, fileData.length);
-		}
-
-		reporter.saving();
-		return pdfDoc.save();
-	} catch (error) {
-		console.error('Error generating placard PDF:', error);
-		throw error;
-	}
+	);
 }

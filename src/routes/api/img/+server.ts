@@ -1,34 +1,14 @@
 import type { RequestHandler } from './$types';
-import type { Image, ImageListItem } from '$lib/types';
-import sharp from 'sharp';
+import type { ImageListItem } from '$lib/types';
+import { dbRun } from '$lib/server/db';
+import { listImages, prepareUpload } from '$lib/server/images';
+import { jsonResponse, textResponse } from '$lib/server/responses';
+
+const MAX_SIZE = 10 * 1024 * 1024; // 10MB
 
 export const GET: RequestHandler = async ({ locals }) => {
-	const db = locals.db;
-
 	try {
-		const rows = await new Promise<Image[]>((resolve, reject) => {
-			db.all<Image>(
-				'SELECT title, extension, createdAt, width, height, fileSize FROM image ORDER BY title ASC',
-				(err: Error | null, rows: Image[]) => {
-					if (err) reject(err);
-					else resolve(rows);
-				}
-			);
-		});
-
-		const images: ImageListItem[] = rows.map((row) => ({
-			title: row.title,
-			extension: row.extension,
-			url: `/api/img/${encodeURIComponent(row.title)}`,
-			createdAt: row.createdAt,
-			width: row.width,
-			height: row.height,
-			fileSize: row.fileSize
-		}));
-
-		return new Response(JSON.stringify(images), {
-			headers: { 'Content-Type': 'application/json' }
-		});
+		return jsonResponse(await listImages(locals.db), 200);
 	} catch (err) {
 		console.error('Failed to fetch images:', err);
 		return new Response('Failed to fetch images', { status: 500 });
@@ -36,85 +16,42 @@ export const GET: RequestHandler = async ({ locals }) => {
 };
 
 export const POST: RequestHandler = async ({ request, locals }) => {
-	const db = locals.db;
-
 	try {
 		console.info('POST /api/img');
-
-		// Read binary data directly from request body
-		const arrayBuffer = await request.arrayBuffer();
-		const uint8Array = new Uint8Array(arrayBuffer);
-
-		// Get metadata from headers
+		const bytes = new Uint8Array(await request.arrayBuffer());
 		const title = request.headers.get('X-Image-Title');
 		const extension = request.headers.get('X-Image-Extension');
 
-		if (!title || !extension) {
-			return new Response('Missing required headers', {
-				status: 400,
-				headers: { 'Content-Type': 'text/plain' }
-			});
-		}
+		if (!title || !extension) return textResponse('Missing required headers', 400);
+		if (bytes.length > MAX_SIZE) return new Response('File too large', { status: 413 });
 
-		const MAX_SIZE = 10 * 1024 * 1024; // 10MB
-		if (uint8Array.length > MAX_SIZE) {
-			return new Response('File too large', { status: 413 });
-		}
-
-		// Store original image for later editing
-		const originalImage = Buffer.from(uint8Array).toString('base64');
-
-		const preparedImage = await sharp(uint8Array)
-			.resize({
-				width: 1200,
-				height: 900,
-				background: '#ffffff',
-				fit: 'contain'
-			})
-			.toBuffer();
-
-		// Get image metadata
-		const metadata = await sharp(preparedImage).metadata();
+		// The original is kept for later editing
+		const originalImage = Buffer.from(bytes).toString('base64');
+		const { image, width, height } = await prepareUpload(bytes);
 		const createdAt = new Date().toISOString();
-		const fileSize = preparedImage.length;
-		const width = metadata.width || 1200;
-		const height = metadata.height || 900;
+		const fileSize = image.length;
 
-		await new Promise<void>((resolve, reject) => {
-			db.run(
-				`INSERT OR REPLACE INTO image (title, extension, image, createdAt, width, height, fileSize, originalImage)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-				[title, extension, preparedImage.toString('base64'), createdAt, width, height, fileSize, originalImage],
-				(err: Error) => {
-					if (err) {
-						reject(err);
-					} else resolve();
-				}
-			);
-		});
+		await dbRun(
+			locals.db,
+			`INSERT OR REPLACE INTO image (title, extension, image, createdAt, width, height, fileSize, originalImage)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+			[
+				title,
+				extension,
+				image.toString('base64'),
+				createdAt,
+				width,
+				height,
+				fileSize,
+				originalImage
+			]
+		);
 
-		const responseData: ImageListItem = {
-			title,
-			extension,
-			url: `/api/img/${encodeURIComponent(title)}`,
-			createdAt,
-			width,
-			height,
-			fileSize
-		};
-
-		return new Response(JSON.stringify(responseData), {
-			status: 201,
-			headers: {
-				'Content-Type': 'application/json',
-				Location: `/api/img/${encodeURIComponent(title)}`
-			}
-		});
+		const url = `/api/img/${encodeURIComponent(title)}`;
+		const item: ImageListItem = { title, extension, url, createdAt, width, height, fileSize };
+		return jsonResponse(item, 201, { Location: url });
 	} catch (err) {
 		console.error('Failed to process image:', err);
-		return new Response('Failed to process image', {
-			status: 500,
-			headers: { 'Content-Type': 'text/plain' }
-		});
+		return textResponse('Failed to process image', 500);
 	}
 };

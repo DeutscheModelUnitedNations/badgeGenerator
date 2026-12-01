@@ -54,30 +54,26 @@ function getAsset(path: string, version: string): Promise<ArrayBuffer> {
 	return asset;
 }
 
+/** Runs `load`; a failure means the CDN is unreachable (502). */
+async function fromCdn<T>(load: () => Promise<T>): Promise<T> {
+	try {
+		return await load();
+	} catch (err) {
+		console.error(err);
+		error(502, 'CDN nicht erreichbar');
+	}
+}
+
 export const GET: RequestHandler = async ({ params }) => {
 	const path = params.path;
 	const contentType = CONTENT_TYPES[path.split('.').pop()?.toLowerCase() ?? ''];
 	if (!contentType) error(404, 'Not found');
 
-	let manifest: Manifest;
-	try {
-		manifest = await getManifest();
-	} catch (err) {
-		console.error(err);
-		error(502, 'CDN nicht erreichbar');
-	}
-
+	const manifest = await fromCdn(getManifest);
 	const entry = manifest.assets[path];
 	if (!entry) error(404, 'Not found');
 
-	let bytes: ArrayBuffer;
-	try {
-		bytes = await getAsset(path, entry.v);
-	} catch (err) {
-		console.error(err);
-		error(502, 'CDN nicht erreichbar');
-	}
-
+	const bytes = await fromCdn(() => getAsset(path, entry.v));
 	return new Response(bytes, {
 		headers: {
 			'Content-Type': contentType,

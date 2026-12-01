@@ -3,10 +3,10 @@
 	import WarningTable from './WarningTable.svelte';
 
 	import { generatePDFInWorker } from '$lib/pdfWorkerClient';
+	import GenerateStart from './GenerateStart.svelte';
+	import GenerationProgress from './GenerationProgress.svelte';
+	import PdfResult from './PdfResult.svelte';
 	import {
-		getGenerationPhase,
-		getGenerationProgressPercent,
-		getGenerationProgressText,
 		resetGenerationProgress,
 		setGenerationPhase,
 		setGenerationProgress
@@ -14,10 +14,10 @@
 	import { tableSchema, type TableRow } from '$lib/tableSchema';
 	import type { Brand, CountryNameLanguage, PDFType, PlacardTemplateOptions } from '$lib/types';
 	import type { SafeParseError } from 'zod';
-	import { addWarning, getWarnings, resetWarnings } from '$lib/stores/warnings.svelte';
+	import { addWarning, resetWarnings } from '$lib/stores/warnings.svelte';
 
 	interface Props {
-		fileData: any;
+		fileData: TableRow[];
 		brand: Brand;
 		type: PDFType;
 		showTrimBorder?: boolean;
@@ -118,7 +118,7 @@
 </script>
 
 <div class="flex w-full flex-col items-center justify-center gap-4">
-	{#if validationFailed && validationFailed.length > 0}
+	{#if validationFailed.length > 0}
 		<div class="alert alert-warning !flex w-auto !flex-col !items-center !justify-center">
 			<div class="text-center">
 				<strong>Datenvalidierung Fehlgeschlagen</strong><br />Die Datei enthält Fehler, die das
@@ -127,97 +127,10 @@
 			<WarningTable errors={validationFailed} />
 		</div>
 	{:else if loading}
-		<div class="flex flex-col items-center justify-center gap-2">
-			<span class="loading loading-dots loading-lg text-primary"></span>
-			{#if getGenerationPhase() === 'saving'}
-				<progress class="progress progress-primary w-56"></progress>
-				<span class="badge">PDF wird zusammengesetzt …</span>
-			{:else}
-				<progress
-					class="progress progress-primary w-56"
-					value={getGenerationProgressPercent() ?? 0}
-					max="100"
-				></progress>
-				<div class="flex items-center justify-center gap-1 font-mono">
-					<span class="badge">{getGenerationProgressText()}</span>
-					<span class="badge">{getGenerationProgressPercent()}%</span>
-				</div>
-			{/if}
-		</div>
-		<div class="alert alert-info text-center">
-			<span>
-				<strong>Das PDF wird im Hintergrund erstellt.</strong><br />Je nach Seitenanzahl kann das
-				einige Minuten dauern. Die Seite bleibt währenddessen bedienbar.
-			</span>
-		</div>
-		<button class="btn btn-outline w-full max-w-lg" onclick={cancel}>
-			<i class="ph-duotone ph-x w-5 h-5"></i>
-			Abbrechen
-		</button>
+		<GenerationProgress onCancel={cancel} />
 	{:else if pdfUrl === ''}
-		{#if generationError}
-			<div class="alert alert-error w-auto">
-				<div class="text-center">
-					<strong>PDF konnte nicht erstellt werden.</strong><br />{generationError}
-				</div>
-			</div>
-		{/if}
-		{#if fileData.length > 299}
-			<div class="alert alert-warning w-auto">
-				<div class="text-center">
-					<strong>Großer Datensatz ({fileData.length} Reihen).</strong><br />Die Erstellung läuft im
-					Hintergrund, kann aber etwas dauern. Bei Problemen die Datei in kleinere Teile aufteilen.
-				</div>
-			</div>
-		{/if}
-		<button class="btn btn-primary w-full max-w-lg" disabled={loading} onclick={generate}>
-			<i class="ph-duotone ph-magic-wand w-5 h-5"></i>
-			PDF erstellen
-		</button>
-		<div class="w-auto bg-base-200 p-6">
-			<div class="grid grid-cols-2 items-center gap-2">
-				<div class="col-span-2 dmun-h3">Datensatz</div>
-				<div>Anzahl:</div>
-				<div class="badge">{fileData.length}</div>
-				<div>Mit Flagge:</div>
-				<div class="badge">
-					{fileData.filter((row: TableRow) => !!row.countryAlpha2Code && !row.alternativeImage)
-						.length}
-				</div>
-				<div>Mit Bild:</div>
-				<div class="badge">
-					{fileData.filter((row: TableRow) => !!row.alternativeImage).length}
-				</div>
-			</div>
-		</div>
+		<GenerateStart {fileData} error={generationError} onGenerate={generate} />
 	{:else}
-		{#if getWarnings().length > 0}
-			<div class="alert alert-warning !flex w-auto !flex-col !items-center !justify-center">
-				<div class="text-center">
-					<strong>Warnungen</strong><br />Bei der PDF-Erstellung sind ein paar Warnungen aufgetreten.
-					Bitte prüfe sie gründlich.
-				</div>
-				<WarningTable errors={getWarnings()} />
-			</div>
-		{:else}
-			<div class="alert alert-success w-auto">
-				<div class="text-center">
-					<strong>PDF erfolgreich erstellt!</strong>
-				</div>
-			</div>
-		{/if}
-		<button
-			class="btn btn-primary w-full max-w-lg"
-			onclick={() => {
-				const link = document.createElement('a');
-				link.href = pdfUrl;
-				link.download = downloadFilename;
-				link.click();
-			}}
-		>
-			<i class="ph-duotone ph-download-simple w-5 h-5"></i>
-			PDF herunterladen
-		</button>
-		<embed src={pdfUrl} type="application/pdf" class="h-[80vh] w-full bg-white" />
+		<PdfResult {pdfUrl} {downloadFilename} />
 	{/if}
 </div>

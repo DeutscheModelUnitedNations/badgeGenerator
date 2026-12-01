@@ -1,69 +1,29 @@
 import type { RequestHandler } from './$types';
-import { randomUUID } from 'crypto';
+import { createSession, type SessionData } from '$lib/server/sessions';
+import { jsonResponse } from '$lib/server/responses';
 
-interface SessionData {
-	name?: string;
-	countryName?: string;
-	countryAlpha2Code?: string;
-	alternativeImage?: string;
-	committee?: string;
-	pronouns?: string;
-	id?: string;
-	mediaConsentStatus?: string;
-}
-
-const SESSION_EXPIRY_MS = 15 * 60 * 1000; // 15 minutes
-
+/** Creates a session from a JSON body; responds with its token and URL. */
 export const POST: RequestHandler = async ({ request, locals, url }) => {
-	const db = locals.db;
-
 	try {
 		const data: SessionData = await request.json();
+		if (!data.name) return jsonResponse({ error: 'Name is required' }, 400);
 
-		// Validate that at least name is provided
-		if (!data.name) {
-			return new Response(JSON.stringify({ error: 'Name is required' }), {
-				status: 400,
-				headers: { 'Content-Type': 'application/json' }
-			});
-		}
+		const { token, expiresAt } = await createSession(locals.db, data);
 
-		const token = randomUUID();
-		const now = Date.now();
-		const expiresAt = now + SESSION_EXPIRY_MS;
-
-		await new Promise<void>((resolve, reject) => {
-			db.run(
-				'INSERT INTO sessions (token, data, createdAt, expiresAt) VALUES (?, ?, ?, ?)',
-				[token, JSON.stringify(data), now, expiresAt],
-				(err: Error | null) => {
-					if (err) reject(err);
-					else resolve();
-				}
-			);
-		});
-
-		// Use X-Forwarded-Proto header if behind a proxy, otherwise use url.origin
+		// Use X-Forwarded-* headers if behind a proxy
 		const proto = request.headers.get('x-forwarded-proto') || url.protocol.replace(':', '');
 		const host = request.headers.get('x-forwarded-host') || url.host;
-		const sessionUrl = `${proto}://${host}/?t=${token}`;
 
-		return new Response(
-			JSON.stringify({
-				token,
-				url: sessionUrl,
-				expiresAt: new Date(expiresAt).toISOString()
-			}),
+		return jsonResponse(
 			{
-				status: 201,
-				headers: { 'Content-Type': 'application/json' }
-			}
+				token,
+				url: `${proto}://${host}/?t=${token}`,
+				expiresAt: new Date(expiresAt).toISOString()
+			},
+			201
 		);
 	} catch (err) {
 		console.error('Failed to create session:', err);
-		return new Response(JSON.stringify({ error: 'Failed to create session' }), {
-			status: 500,
-			headers: { 'Content-Type': 'application/json' }
-		});
+		return jsonResponse({ error: 'Failed to create session' }, 500);
 	}
 };

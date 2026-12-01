@@ -1,7 +1,5 @@
 import type { Warning } from '$lib/generationEvents';
 
-export { WarningType, type Warning } from '$lib/generationEvents';
-
 let warnings = $state<Warning[]>([]);
 
 export const resetWarnings = () => {

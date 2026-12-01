@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { ImageListItem } from '$lib/types';
+	import { imageExtension, imageTitleFromFileName, uploadImage } from '$lib/ui/imageApi';
 
 	interface Props {
 		onUpload?: (images: ImageListItem[]) => void;
@@ -44,54 +45,31 @@
 		}
 	}
 
+	/** Uploads one file; progress -1 marks a failure, 100 success. */
+	async function uploadFile(file: File, index: number, total: number) {
+		const extension = imageExtension(file.name);
+		if (!extension) {
+			uploadProgress[index].progress = -1;
+			return undefined;
+		}
+		const title = total === 1 && customTitle ? customTitle : imageTitleFromFileName(file.name);
+		uploadProgress[index].progress = 50;
+		const image = await uploadImage(file, title, extension).catch(() => undefined);
+		uploadProgress[index].progress = image ? 100 : -1;
+		return image;
+	}
+
 	async function processFiles(files: FileList) {
 		isUploading = true;
 		uploadProgress = Array.from(files).map((f) => ({ name: f.name, progress: 0 }));
 		const uploadedImages: ImageListItem[] = [];
 
 		for (let i = 0; i < files.length; i++) {
-			const file = files[i];
-			const validExtensions = ['png', 'jpg', 'jpeg', 'svg'];
-			const ext = file.name.split('.').pop()?.toLowerCase() || '';
-
-			if (!validExtensions.includes(ext)) {
-				uploadProgress[i].progress = -1;
-				continue;
-			}
-
-			try {
-				const title = files.length === 1 && customTitle ? customTitle : file.name.split('.').shift() || file.name;
-
-				const headers = new Headers({
-					'X-Image-Title': title,
-					'X-Image-Extension': ext,
-					'Content-Type': file.type
-				});
-
-				uploadProgress[i].progress = 50;
-
-				const response = await fetch('/api/img', {
-					method: 'POST',
-					headers,
-					body: await file.arrayBuffer()
-				});
-
-				if (!response.ok) {
-					uploadProgress[i].progress = -1;
-					continue;
-				}
-
-				const imageData: ImageListItem = await response.json();
-				uploadedImages.push(imageData);
-				uploadProgress[i].progress = 100;
-			} catch {
-				uploadProgress[i].progress = -1;
-			}
+			const image = await uploadFile(files[i], i, files.length);
+			if (image) uploadedImages.push(image);
 		}
 
-		if (uploadedImages.length > 0 && onUpload) {
-			onUpload(uploadedImages);
-		}
+		if (uploadedImages.length > 0) onUpload?.(uploadedImages);
 
 		customTitle = '';
 		if (fileInput) fileInput.value = '';

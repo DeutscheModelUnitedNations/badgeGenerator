@@ -1,48 +1,24 @@
 <script lang="ts">
 	import type { ImageListItem } from '$lib/types';
+	import {
+		formatDate,
+		formatFileSize,
+		imageActionList,
+		type ImageActions
+	} from '$lib/ui/format';
 
-	interface Props {
+	interface Props extends ImageActions {
 		image: ImageListItem;
-		onPreview?: (image: ImageListItem) => void;
-		onRename?: (image: ImageListItem) => void;
-		onDelete?: (image: ImageListItem) => void;
-		onCopy?: (title: string) => void;
 	}
 
-	let { image, onPreview, onRename, onDelete, onCopy }: Props = $props();
-
-	function formatFileSize(bytes?: number): string {
-		if (!bytes) return '-';
-		if (bytes < 1024) return `${bytes} B`;
-		if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-		return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-	}
-
-	function formatDate(dateStr?: string): string {
-		if (!dateStr) return '-';
-		const date = new Date(dateStr);
-		return date.toLocaleDateString('de-DE', {
-			day: '2-digit',
-			month: '2-digit',
-			year: 'numeric'
-		});
-	}
-
-	function handleDownload() {
-		const a = document.createElement('a');
-		a.href = image.url;
-		a.download = `${image.title}.${image.extension}`;
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
-	}
+	let { image, ...actions }: Props = $props();
 </script>
 
 <div class="card bg-base-200">
 	<button
 		type="button"
 		class="relative group cursor-pointer w-full"
-		onclick={() => onPreview?.(image)}
+		onclick={() => actions.onPreview?.(image)}
 		aria-label="Vorschau für {image.title}"
 	>
 		<img
@@ -81,30 +57,14 @@
 					<i class="fa-sharp fa-solid fa-ellipsis-vertical w-4 h-4"></i>
 				</div>
 				<ul class="dropdown-content z-10 menu p-2 bg-base-100 border border-base-300 w-40">
-					<li>
-						<button onclick={() => onCopy?.(image.title)}>
-							<i class="fa-sharp fa-solid fa-copy w-4 h-4"></i>
-							Kopieren
-						</button>
-					</li>
-					<li>
-						<button onclick={handleDownload}>
-							<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
-							Download
-						</button>
-					</li>
-					<li>
-						<button onclick={() => onRename?.(image)}>
-							<i class="fa-sharp fa-solid fa-pen w-4 h-4"></i>
-							Umbenennen
-						</button>
-					</li>
-					<li>
-						<button class="text-error" onclick={() => onDelete?.(image)}>
-							<i class="fa-sharp fa-solid fa-trash w-4 h-4"></i>
-							Löschen
-						</button>
-					</li>
+					{#each imageActionList(image, actions) as action (action.label)}
+						<li>
+							<button class={action.danger ? 'text-error' : undefined} onclick={action.run}>
+								<i class="fa-sharp fa-solid {action.icon} w-4 h-4"></i>
+								{action.label}
+							</button>
+						</li>
+					{/each}
 				</ul>
 			</div>
 		</div>

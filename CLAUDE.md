@@ -45,6 +45,9 @@ Input (CSV/XLSX)
 - **`src/lib/placardGeneration.ts`** - A4 placard generator (2-page design)
 - **`src/lib/verticalBadgeGeneration.ts`** - 155.91 x 241mm lanyard badge
 - **`src/lib/horizontalBadgeGeneration.ts`** - 241 x 155.91mm pin badge
+- **`src/lib/pdfPageGenerator.ts`** / **`src/lib/badgeGenerator.ts`** - Shared base classes (`RowPageGenerator`, `TextPageGenerator`, `BadgeGenerator`) and `generateRowPages()` that every generator extends
+- **`src/lib/server/`** - Server-only helpers: promisified sqlite (`db.ts`), sessions, image queries/rendering, CORS handle
+- **`src/lib/ui/`** - Plain TS logic used by the Svelte components (country search, single-entry form, spreadsheet parsing, image API)
 - **`src/lib/stores/`** - Svelte 5 stores for progress tracking and validation warnings
 
 ### PDF Generator Pattern

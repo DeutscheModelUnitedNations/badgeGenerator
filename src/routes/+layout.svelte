@@ -1,14 +1,21 @@
 <script lang="ts">
 	import '../app.css';
 	import Footer from '$lib/components/Footer.svelte';
+	import { CDN_ASSETS, cdnUrl } from '$lib/cdn';
 	let { children } = $props();
 </script>
+
+<svelte:head>
+	{#each CDN_ASSETS.fontAwesomeCss as css (css)}
+		<link rel="stylesheet" href={cdnUrl(css)} />
+	{/each}
+</svelte:head>
 
 <!-- Hintergrund dunkel (#1B1837) with white type in both themes -->
 <header class="relative overflow-hidden bg-[#1B1837] text-white">
 	<!-- Zweig: decorative, bled off the right edge -->
 	<img
-		src="/logo/brand/dmun-zweig-halbtransparent.svg"
+		src={cdnUrl(CDN_ASSETS.ui.headerZweig)}
 		alt=""
 		aria-hidden="true"
 		class="pointer-events-none absolute -right-24 -bottom-40 h-[24rem] w-auto opacity-60 select-none"
@@ -16,7 +23,7 @@
 	<div class="relative mx-auto flex w-full max-w-5xl flex-col gap-4 px-6 py-6 sm:flex-row sm:items-center sm:justify-between">
 		<a href="/" class="block w-fit" aria-label="Startseite">
 			<img
-				src="/logo/brand/dmun-lang-darkmode.svg"
+				src={cdnUrl(CDN_ASSETS.ui.headerLogo)}
 				alt="Deutsche Model United Nations e.V."
 				class="h-24 w-auto"
 			/>

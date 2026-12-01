@@ -3,17 +3,17 @@ import type { ResolvedTableRow, ResolvedTableSchema } from './dataResolver';
 import type { Brand } from './types';
 import {
 	type PageStyles,
-	fetchUint8Array,
-	fetchFinalImageData,
-	drawImage,
+	embedImageOnce,
+	drawImageContained,
+	getRowImageUrl,
+	drawBarcode,
 	getBrandInfo,
 	widthOfTextAtSize,
 	drawText,
 	loadCustomFonts
 } from './pdfCommon';
-import { setGenerationProgress } from './stores/progress.svelte';
-import { addWarning, WarningType } from './stores/warnings.svelte';
-import * as bwipjs from '@bwip-js/browser';
+import { WarningType, type GenerationReporter } from './generationEvents';
+import { CDN_ASSETS, cdnProxyUrl } from './cdnAssets';
 
 const defaultStyles: PageStyles = {
 	margin: {
@@ -47,6 +47,7 @@ class PDFVerticalBadgeGenerator {
 	brand!: Brand;
 	rowNumber!: number;
 	showTrimBorder: boolean;
+	reporter: GenerationReporter;
 
 	constructor(
 		pdfDoc: PDFDocument,
@@ -54,9 +55,11 @@ class PDFVerticalBadgeGenerator {
 		rowData: ResolvedTableRow,
 		brand: Brand,
 		rowNumber: number,
+		reporter: GenerationReporter,
 		showTrimBorder: boolean = false
 	) {
 		this.pdfDoc = pdfDoc;
+		this.reporter = reporter;
 		this.styles = styles;
 		this.rowData = rowData;
 		this.brand = brand;
@@ -96,18 +99,9 @@ class PDFVerticalBadgeGenerator {
 		}
 
 		// Replace duplicated code with a helper function
-		const { brandLogo, primaryColor, conferenceName } = getBrandInfo(this.brand);
-
-		const { img: brandLogoImage } = await fetchUint8Array(brandLogo);
-
-		const { img: dmunLogoImage } = await fetchUint8Array('/logo/color/small_dmun.png');
+		const { brandLogo } = getBrandInfo(this.brand);
 
 		const CENTERLINE = width / 2;
-
-		const { img: flagImgData, type: flagImgType } = await fetchFinalImageData(this.rowData, [
-			`${this.rowNumber}`,
-			this.rowData.alternativeImage ? 'alternativeImage' : 'countryAlpha2Code'
-		]);
 
 		const IMG_MARGIN_BOTTOM = 50;
 		const IMG_MARGIN_SIDE = 30;
@@ -122,13 +116,10 @@ class PDFVerticalBadgeGenerator {
 		};
 
 		try {
-			if (!flagImgData || !flagImgType) {
-				throw new Error('Flag not found');
-			}
-			await drawImage(this, flagImgData, flagImgType, imgPos);
+			this.page.drawImage(await embedImageOnce(this.pdfDoc, getRowImageUrl(this.rowData)), imgPos);
 		} catch (error) {
 			console.error('Error loading flag:', error);
-			addWarning({
+			this.reporter.warning({
 				type: WarningType.IMAGE,
 				message: 'Flagge / Bild konnte nicht geladen werden.',
 				path: [
@@ -149,10 +140,7 @@ class PDFVerticalBadgeGenerator {
 		const LOGO_MARGIN_TOP = 10;
 
 		try {
-			if (!brandLogoImage) {
-				throw new Error('Brand logo not found');
-			}
-			this.page.drawImage(await this.pdfDoc.embedPng(brandLogoImage), {
+			drawImageContained(this.page, await embedImageOnce(this.pdfDoc, brandLogo), {
 				x: CENTERLINE - LOGO_IMG_WIDTH / 2,
 				y: height - LOGO_MARGIN_TOP - LOGO_IMG_HEIGHT,
 				width: LOGO_IMG_WIDTH,
@@ -165,23 +153,10 @@ class PDFVerticalBadgeGenerator {
 		// Generate barcode if id is provided
 		if (this.rowData.id) {
 			try {
-				const barcodeCanvas = document.createElement('canvas');
-				bwipjs.toCanvas(barcodeCanvas, {
-					bcid: 'code128',
-					text: this.rowData.id,
-					scale: 2,
-					height: 8,
-					includetext: false
-				});
-				const barcodeImg = barcodeCanvas.toDataURL('image/png');
-				const barcodeData = barcodeImg.split(',')[1];
-				const barcodeUint8 = Uint8Array.from(atob(barcodeData), (c) => c.charCodeAt(0));
-				const pngImage = await this.pdfDoc.embedPng(barcodeUint8);
-
 				const BARCODE_WIDTH = IMG_WIDTH;
 				const BARCODE_HEIGHT = 8;
 				const BARCODE_GAP = 3;
-				this.page.drawImage(pngImage, {
+				drawBarcode(this.page, this.rowData.id, {
 					x: CENTERLINE - BARCODE_WIDTH / 2,
 					y: IMG_MARGIN_BOTTOM - BARCODE_GAP - BARCODE_HEIGHT,
 					width: BARCODE_WIDTH,
@@ -196,18 +171,19 @@ class PDFVerticalBadgeGenerator {
 		const DMUN_LOGO_HEIGHT = DMUN_LOGO_WIDTH / 2.18;
 		const DMUN_MARGIN_BOTTOM = 10;
 
-		try {
-			if (!dmunLogoImage) {
-				throw new Error('DMUN logo not found');
+		// The DMUN brand already shows this logo at the top
+		if (this.brand !== 'DMUN') {
+			try {
+				const dmunLogo = await embedImageOnce(this.pdfDoc, cdnProxyUrl(CDN_ASSETS.dmunLogo));
+				drawImageContained(this.page, dmunLogo, {
+					x: CENTERLINE - DMUN_LOGO_WIDTH / 2,
+					y: DMUN_MARGIN_BOTTOM,
+					width: DMUN_LOGO_WIDTH,
+					height: DMUN_LOGO_HEIGHT
+				});
+			} catch (error) {
+				console.error('Error loading DMUN logo:', error);
 			}
-			this.page.drawImage(await this.pdfDoc.embedPng(dmunLogoImage), {
-				x: CENTERLINE - DMUN_LOGO_WIDTH / 2,
-				y: DMUN_MARGIN_BOTTOM,
-				width: DMUN_LOGO_WIDTH,
-				height: DMUN_LOGO_HEIGHT
-			});
-		} catch (error) {
-			console.error('Error loading DMUN logo:', error);
 		}
 
 		const TITLE_MARGIN_TOP = 85;
@@ -283,19 +259,21 @@ class PDFVerticalBadgeGenerator {
 export async function generateVerticalBadgePDF(
 	fileData: ResolvedTableSchema,
 	brand: Brand,
+	reporter: GenerationReporter,
 	showTrimBorder: boolean = false
 ): Promise<Uint8Array> {
 	const pdfDoc = await PDFDocument.create();
 
 	// Create base pages
 	const pageGenerators = fileData.map(
-		(row, i) => new PDFVerticalBadgeGenerator(pdfDoc, defaultStyles, row, brand, i, showTrimBorder)
+		(row, i) => new PDFVerticalBadgeGenerator(pdfDoc, defaultStyles, row, brand, i, reporter, showTrimBorder)
 	);
 	// Generate all pages
 	for (let i = 0; i < pageGenerators.length; i++) {
 		await pageGenerators[i].generate();
-		setGenerationProgress(fileData.length, i + 1);
+		reporter.progress(i + 1, fileData.length);
 	}
 
+	reporter.saving();
 	return pdfDoc.save();
 }

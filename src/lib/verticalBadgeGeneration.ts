@@ -3,7 +3,8 @@ import type { ResolvedTableRow, ResolvedTableSchema } from './dataResolver';
 import type { Brand } from './types';
 import {
 	type PageStyles,
-	fetchUint8Array,
+	embedPngOnce,
+	drawImageContained,
 	fetchFinalImageData,
 	drawImage,
 	getBrandInfo,
@@ -11,6 +12,7 @@ import {
 	drawText,
 	loadCustomFonts
 } from './pdfCommon';
+import { CDN_ASSETS, cdnProxyUrl } from './cdn';
 import { setGenerationProgress } from './stores/progress.svelte';
 import { addWarning, WarningType } from './stores/warnings.svelte';
 import * as bwipjs from '@bwip-js/browser';
@@ -98,10 +100,6 @@ class PDFVerticalBadgeGenerator {
 		// Replace duplicated code with a helper function
 		const { brandLogo, primaryColor, conferenceName } = getBrandInfo(this.brand);
 
-		const { img: brandLogoImage } = await fetchUint8Array(brandLogo);
-
-		const { img: dmunLogoImage } = await fetchUint8Array('/logo/color/small_dmun.png');
-
 		const CENTERLINE = width / 2;
 
 		const { img: flagImgData, type: flagImgType } = await fetchFinalImageData(this.rowData, [
@@ -149,10 +147,7 @@ class PDFVerticalBadgeGenerator {
 		const LOGO_MARGIN_TOP = 10;
 
 		try {
-			if (!brandLogoImage) {
-				throw new Error('Brand logo not found');
-			}
-			this.page.drawImage(await this.pdfDoc.embedPng(brandLogoImage), {
+			drawImageContained(this.page, await embedPngOnce(this.pdfDoc, brandLogo), {
 				x: CENTERLINE - LOGO_IMG_WIDTH / 2,
 				y: height - LOGO_MARGIN_TOP - LOGO_IMG_HEIGHT,
 				width: LOGO_IMG_WIDTH,
@@ -196,18 +191,19 @@ class PDFVerticalBadgeGenerator {
 		const DMUN_LOGO_HEIGHT = DMUN_LOGO_WIDTH / 2.18;
 		const DMUN_MARGIN_BOTTOM = 10;
 
-		try {
-			if (!dmunLogoImage) {
-				throw new Error('DMUN logo not found');
+		// The DMUN brand already shows this logo at the top
+		if (this.brand !== 'DMUN') {
+			try {
+				const dmunLogo = await embedPngOnce(this.pdfDoc, cdnProxyUrl(CDN_ASSETS.dmunLogo));
+				drawImageContained(this.page, dmunLogo, {
+					x: CENTERLINE - DMUN_LOGO_WIDTH / 2,
+					y: DMUN_MARGIN_BOTTOM,
+					width: DMUN_LOGO_WIDTH,
+					height: DMUN_LOGO_HEIGHT
+				});
+			} catch (error) {
+				console.error('Error loading DMUN logo:', error);
 			}
-			this.page.drawImage(await this.pdfDoc.embedPng(dmunLogoImage), {
-				x: CENTERLINE - DMUN_LOGO_WIDTH / 2,
-				y: DMUN_MARGIN_BOTTOM,
-				width: DMUN_LOGO_WIDTH,
-				height: DMUN_LOGO_HEIGHT
-			});
-		} catch (error) {
-			console.error('Error loading DMUN logo:', error);
 		}
 
 		const TITLE_MARGIN_TOP = 85;

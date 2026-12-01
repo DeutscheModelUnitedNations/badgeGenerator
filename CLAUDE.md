@@ -50,10 +50,11 @@ Each generator uses async class lifecycle:
 ### API Routes
 
 - **`/api/img`** - Custom image upload/retrieval (SQLite storage with sharp resizing)
+- **`/api/cdn/[...path]`** - Same-origin proxy for PNG/JPEG assets from the asset CDN (the CDN sends no CORS headers, but PDFs are generated in the browser). Only serves paths listed in the CDN's `manifest.json`; caches in memory
 
 ### Supported Brands
 
-MUN-SH, MUNBW, DMUN, UN - logos stored in `static/logo/color/` and `static/logo/watermark/`
+MUN-SH, MUNBW, DMUN, UN - logos come from the asset CDN (`PUBLIC_CDN_URL`, default `https://cdn.dmun.de/cdn/`, see its `manifest.json`). Paths live in `src/lib/cdn.ts` (`CDN_ASSETS`). Use `cdnUrl()` for `<img>`/`<link>` in the UI and `cdnProxyUrl()` + `embedPngOnce()` / `drawImageContained()` (from `pdfCommon.ts`) in PDF generators. Only the UN emblem is bundled (`static/logo/un-logo.png`)
 
 ### Modifying Data Fields
 

@@ -3,7 +3,8 @@ import type { ResolvedTableRow, ResolvedTableSchema } from './dataResolver';
 import type { Brand } from './types';
 import {
 	type PageStyles,
-	fetchUint8Array,
+	embedPngOnce,
+	drawImageContained,
 	fetchFinalImageData,
 	drawImage,
 	getBrandInfo,
@@ -98,8 +99,6 @@ class PDFHorizontalBadgeGenerator {
 		// Replace duplicated code with a helper function
 		const { brandLogo, conferenceName } = getBrandInfo(this.brand);
 
-		const { img: brandLogoImage } = await fetchUint8Array(brandLogo);
-
 		const { img: flagImg, type: flagType } = await fetchFinalImageData(this.rowData, [
 			`${this.rowNumber}`,
 			this.rowData.alternativeImage ? 'alternativeImage' : 'countryAlpha2Code'
@@ -148,10 +147,7 @@ class PDFHorizontalBadgeGenerator {
 		const LOGO_OFFSET_Y = 8;
 
 		try {
-			if (!brandLogoImage) {
-				throw new Error('Logo not found');
-			}
-			this.page.drawImage(await this.pdfDoc.embedPng(brandLogoImage), {
+			drawImageContained(this.page, await embedPngOnce(this.pdfDoc, brandLogo), {
 				x: MIDDLE_OF_EMPTY_SPACE - LOGO_IMG_WIDTH / 2,
 				y: IMG_MARGIN_BOTTOM + (IMG_HEIGHT - LOGO_IMG_HEIGHT) / 2 + LOGO_OFFSET_Y,
 				width: LOGO_IMG_WIDTH,
@@ -287,7 +283,8 @@ export async function generateHorizontalBadgePDF(
 
 	// Create base pages
 	const pageGenerators = fileData.map(
-		(row, i) => new PDFHorizontalBadgeGenerator(pdfDoc, defaultStyles, row, brand, i, showTrimBorder)
+		(row, i) =>
+			new PDFHorizontalBadgeGenerator(pdfDoc, defaultStyles, row, brand, i, showTrimBorder)
 	);
 	// Generate all pages
 	for (let i = 0; i < pageGenerators.length; i++) {

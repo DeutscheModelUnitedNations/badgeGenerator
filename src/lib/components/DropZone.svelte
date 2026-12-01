@@ -152,7 +152,7 @@
 			</div>
 		{:else}
 			<div class="flex flex-col items-center gap-2">
-				<i class="fa-sharp-duotone fa-sharp fa-solid fa-cloud-arrow-up text-5xl text-base-content/50"></i>
+				<i class="ph-duotone ph-cloud-arrow-up text-5xl text-base-content/50"></i>
 				<p class="font-bold">
 					{isDragging ? 'Dateien hier ablegen' : 'Bilder hierher ziehen oder klicken'}
 				</p>

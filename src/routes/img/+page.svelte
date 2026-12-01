@@ -146,7 +146,7 @@
 	<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 		<div class="flex items-center gap-3">
 			<a href="/" class="btn btn-ghost btn-sm" aria-label="Zurück zur Startseite">
-				<i class="fa-sharp fa-solid fa-arrow-left w-5 h-5"></i>
+				<i class="ph-duotone ph-arrow-left w-5 h-5"></i>
 			</a>
 			<h1 class="dmun-h1">Bilderliste</h1>
 			<span class="badge badge-ghost">{data.images.length}</span>
@@ -155,7 +155,7 @@
 
 	<!-- Info alert -->
 	<div class="alert mb-6">
-		<i class="fa-sharp fa-solid fa-circle-info w-5 h-5 shrink-0"></i>
+		<i class="ph-duotone ph-info w-5 h-5 shrink-0"></i>
 		<div>
 			<p>
 				Nutze den Bildnamen in der Spalte <strong>"alternativeImage"</strong> deiner Datentabelle (ohne
@@ -189,7 +189,7 @@
 		<!-- Sort dropdown -->
 		<div class="dropdown dropdown-end">
 			<div tabindex="0" role="button" class="btn btn-ghost gap-2">
-				<i class="fa-sharp fa-solid fa-arrow-up-wide-short w-4 h-4"></i>
+				<i class="ph-duotone ph-sort-descending w-4 h-4"></i>
 				Sortieren
 			</div>
 			<ul class="dropdown-content z-10 menu p-2 bg-base-100 border border-base-300 w-52">
@@ -223,14 +223,14 @@
 				onclick={() => setViewMode('grid')}
 				title="Rasteransicht"
 			>
-				<i class="fa-sharp fa-solid fa-grid-2 w-4 h-4"></i>
+				<i class="ph-duotone ph-squares-four w-4 h-4"></i>
 			</button>
 			<button
 				class="btn btn-sm join-item {viewMode === 'table' ? 'btn-active' : ''}"
 				onclick={() => setViewMode('table')}
 				title="Listenansicht"
 			>
-				<i class="fa-sharp fa-solid fa-list w-4 h-4"></i>
+				<i class="ph-duotone ph-list w-4 h-4"></i>
 			</button>
 		</div>
 	</div>

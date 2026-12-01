@@ -90,28 +90,28 @@
 									onclick={() => onCopy?.(image.title)}
 									title="Titel kopieren"
 								>
-									<i class="fa-sharp fa-solid fa-copy w-4 h-4"></i>
+									<i class="ph-duotone ph-copy w-4 h-4"></i>
 								</button>
 								<button
 									class="btn btn-ghost btn-xs"
 									onclick={() => handleDownload(image)}
 									title="Herunterladen"
 								>
-									<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
+									<i class="ph-duotone ph-download-simple w-4 h-4"></i>
 								</button>
 								<button
 									class="btn btn-ghost btn-xs"
 									onclick={() => onRename?.(image)}
 									title="Umbenennen"
 								>
-									<i class="fa-sharp fa-solid fa-pen w-4 h-4"></i>
+									<i class="ph-duotone ph-pencil-simple w-4 h-4"></i>
 								</button>
 								<button
 									class="btn btn-ghost btn-xs text-error"
 									onclick={() => onDelete?.(image)}
 									title="Löschen"
 								>
-									<i class="fa-sharp fa-solid fa-trash w-4 h-4"></i>
+									<i class="ph-duotone ph-trash w-4 h-4"></i>
 								</button>
 							</div>
 						</td>

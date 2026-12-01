@@ -26,13 +26,7 @@ export const CDN_ASSETS = {
 		'MUN-SH': 'logos/mun-sh-lorbeerkranz.png',
 		MUNBW: 'logos/munbw-lorbeerkranz.png',
 		DMUN: 'logos/dmun-zweig.png'
-	},
-	fontAwesomeCss: [
-		'fontawesome-pro-6.7.2/css/fontawesome.min.css',
-		'fontawesome-pro-6.7.2/css/sharp-solid.min.css',
-		'fontawesome-pro-6.7.2/css/sharp-duotone-solid.min.css',
-		'fontawesome-pro-6.7.2/css/brands.min.css'
-	]
+	}
 } as const;
 
 /**

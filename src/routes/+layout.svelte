@@ -1,15 +1,11 @@
 <script lang="ts">
 	import '../app.css';
+	import '@phosphor-icons/web/duotone';
+	import '@phosphor-icons/web/fill';
 	import Footer from '$lib/components/Footer.svelte';
 	import { CDN_ASSETS, cdnUrl } from '$lib/cdn';
 	let { children } = $props();
 </script>
-
-<svelte:head>
-	{#each CDN_ASSETS.fontAwesomeCss as css (css)}
-		<link rel="stylesheet" href={cdnUrl(css)} />
-	{/each}
-</svelte:head>
 
 <!-- Hintergrund dunkel (#1B1837) with white type in both themes -->
 <header class="relative overflow-hidden bg-[#1B1837] text-white">

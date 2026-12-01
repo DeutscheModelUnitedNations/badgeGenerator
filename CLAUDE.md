@@ -80,7 +80,7 @@ When adding, changing, or removing a data field (like `id`, `pronouns`, etc.), u
 ### Important Notes
 
 - UI text is in German
-- UI follows the DMUN Corporate Design via `@deutschemodelunitednations/corporate-identity` (v2): flat, square corners (radius 0 everywhere, see `src/app.css`), headings in DMUN-Blau (`text-primary`, `.dmun-h1/h2/h3`), the Akzentstreifen `.dmun-stripe` as the only rounded shape, no shadows/gradients/emoji. Icons are Font Awesome Pro Sharp (`fa-sharp fa-solid`) from cdn.dmun.de
+- UI follows the DMUN Corporate Design via `@deutschemodelunitednations/corporate-identity` (v2): flat, square corners (radius 0 everywhere, see `src/app.css`), headings in DMUN-Blau (`text-primary`, `.dmun-h1/h2/h3`), the Akzentstreifen `.dmun-stripe` as the only rounded shape, no shadows/gradients/emoji. Icons are Phosphor Duotone (`<i class="ph-duotone ph-…">`) from the bundled `@phosphor-icons/web` package (imported in `src/routes/+layout.svelte`); only the GitHub brand logo uses `ph-fill`
 - PDFs use the Hausschrift Outfit (`static/fonts/Outfit-*.ttf`); `loadCustomFonts()` falls back to Inter per page when text needs glyphs Outfit lacks (e.g. Cyrillic)
 - Country flags from flag-icons library in `static/flags/`
 - Custom images stored as base64 in SQLite (`db.sqlite`)

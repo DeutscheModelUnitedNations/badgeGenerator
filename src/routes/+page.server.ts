@@ -7,7 +7,7 @@ interface Session {
 	expiresAt: number;
 }
 
-export interface SessionData {
+interface SessionData {
 	name?: string;
 	countryName?: string;
 	countryAlpha2Code?: string;

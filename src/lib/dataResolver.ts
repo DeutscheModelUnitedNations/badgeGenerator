@@ -10,7 +10,7 @@ export type ResolvedTableRow = Omit<TableRow, 'name' | 'countryName'> & {
 export type ResolvedTableSchema = ResolvedTableRow[];
 
 // UN name translations for all supported languages
-export const UN_TRANSLATIONS: Record<CountryNameLanguage, string> = {
+const UN_TRANSLATIONS: Record<CountryNameLanguage, string> = {
 	ara: 'الأمم المتحدة',
 	ces: 'Spojené národy',
 	deu: 'Vereinte Nationen',
@@ -40,7 +40,7 @@ export const UN_TRANSLATIONS: Record<CountryNameLanguage, string> = {
 /**
  * Resolves a country name from an alpha-2 code using world-countries library
  */
-export function resolveCountryName(
+function resolveCountryName(
 	alpha2Code: string,
 	language: CountryNameLanguage = 'deu'
 ): string | undefined {

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import WorldCountries from '@deutschemodelunitednations/world-countries';
 
 // Define a base schema with the common properties
-export const rowSchema = z
+const rowSchema = z
 	.object({
 		name: z.string().optional(),
 		committee: z.string().optional(),

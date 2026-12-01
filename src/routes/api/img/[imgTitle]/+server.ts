@@ -24,7 +24,7 @@ export const GET: RequestHandler = async ({ locals, params, url }) => {
 			});
 		}
 
-		let image = Buffer.from(result.image, 'base64');
+		let image: Buffer = Buffer.from(result.image, 'base64');
 
 		if (url.searchParams.has('preview')) {
 			image = await sharp(image).resize({ width: 200 }).toBuffer();

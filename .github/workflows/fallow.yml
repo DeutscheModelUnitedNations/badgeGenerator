@@ -16,6 +16,8 @@ jobs:
           fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      # Measured coverage for fallow's CRAP scores (see .fallowrc.json)
+      - run: bun run test:coverage
       - name: Fallow audit
         uses: fallow-rs/fallow@v3
         with:

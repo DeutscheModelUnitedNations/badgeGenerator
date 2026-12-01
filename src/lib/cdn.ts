@@ -1,6 +1,6 @@
 import { configPublic } from '../config/public';
 
-export { CDN_ASSETS, cdnProxyUrl } from './cdnAssets';
+export { CDN_ASSETS } from './cdnAssets';
 
 const DEFAULT_CDN_URL = 'https://cdn.dmun.de/cdn/';
 

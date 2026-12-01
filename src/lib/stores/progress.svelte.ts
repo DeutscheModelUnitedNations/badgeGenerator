@@ -1,4 +1,4 @@
-export type GenerationPhase = 'pages' | 'saving';
+type GenerationPhase = 'pages' | 'saving';
 
 let generationMaxPage = $state<number>(0);
 let generationCurrentPage = $state<number>(0);
@@ -19,13 +19,6 @@ export const setGenerationPhase = (phase: GenerationPhase) => {
 };
 
 export const getGenerationPhase = () => generationPhase;
-
-export const getGenerationProgress = () => {
-	return {
-		generationMaxPage,
-		generationCurrentPage
-	};
-};
 
 export const getGenerationProgressText = () => {
 	return `${generationCurrentPage}/${generationMaxPage}`;

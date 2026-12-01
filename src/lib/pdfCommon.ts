@@ -17,15 +17,7 @@ export interface PageStyles {
 	lineHeight: { normal: number };
 }
 
-export function hexToRGBColor(hex: string) {
-	const bigint = parseInt(hex.substring(1), 16);
-	const r = (bigint >> 16) & 255;
-	const g = (bigint >> 8) & 255;
-	const b = bigint & 255;
-	return rgb(r / 255, g / 255, b / 255);
-}
-
-export async function fetchUint8Array(url: string): Promise<{ img: Uint8Array; type: string }> {
+async function fetchUint8Array(url: string): Promise<{ img: Uint8Array; type: string }> {
 	const response = await fetch(url);
 	if (!response.ok) throw new Error(`${response.status}: ${response.statusText}`);
 	const blob = await response.blob();
@@ -246,8 +238,7 @@ export async function loadCustomFonts(
 	const hasGlyph = await getOutfitGlyphCheck();
 	const coveredByOutfit = texts.every(
 		(text) =>
-			!text ||
-			Array.from(text).every((char) => /\s/.test(char) || hasGlyph(char.codePointAt(0)!))
+			!text || Array.from(text).every((char) => /\s/.test(char) || hasGlyph(char.codePointAt(0)!))
 	);
 	const family: FontFamily = coveredByOutfit ? 'outfit' : 'inter';
 	const [regular, bold] = await Promise.all([

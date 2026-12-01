@@ -65,7 +65,7 @@
 		<div class="p-4 border-b border-base-300 flex justify-between items-center">
 			<h3 class="text-lg font-bold">Land auswählen</h3>
 			<button class="btn btn-ghost btn-sm btn-square" onclick={onClose} aria-label="Schließen">
-				<i class="fa-sharp fa-solid fa-xmark w-5 h-5"></i>
+				<i class="ph-duotone ph-x w-5 h-5"></i>
 			</button>
 		</div>
 

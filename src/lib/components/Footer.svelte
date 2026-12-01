@@ -10,9 +10,9 @@
 			<p>
 				Copyright © 2024–{new Date().getFullYear()}
 				<a href="https://github.com/deutschemodelunitednations" class="link link-hover"
-					><i class="fa-brands fa-github"></i> Deutsche Model United Nations e.V.</a
+					><i class="ph-fill ph-github-logo"></i> Deutsche Model United Nations e.V.</a
 				>
-				| <a href="https://github.com/strehk" class="link link-hover"><i class="fa-brands fa-github"></i> Tade Strehk</a>
+				| <a href="https://github.com/strehk" class="link link-hover"><i class="ph-fill ph-github-logo"></i> Tade Strehk</a>
 			</p>
 			<p>In Deutschland entwickelt</p>
 		</div>

@@ -151,7 +151,7 @@
 			</span>
 		</div>
 		<button class="btn btn-outline w-full max-w-lg" onclick={cancel}>
-			<i class="fa-sharp fa-solid fa-xmark w-5 h-5"></i>
+			<i class="ph-duotone ph-x w-5 h-5"></i>
 			Abbrechen
 		</button>
 	{:else if pdfUrl === ''}
@@ -171,7 +171,7 @@
 			</div>
 		{/if}
 		<button class="btn btn-primary w-full max-w-lg" disabled={loading} onclick={generate}>
-			<i class="fa-sharp fa-solid fa-wand-magic-sparkles w-5 h-5"></i>
+			<i class="ph-duotone ph-magic-wand w-5 h-5"></i>
 			PDF erstellen
 		</button>
 		<div class="w-auto bg-base-200 p-6">
@@ -215,7 +215,7 @@
 				link.click();
 			}}
 		>
-			<i class="fa-sharp fa-solid fa-download w-5 h-5"></i>
+			<i class="ph-duotone ph-download-simple w-5 h-5"></i>
 			PDF herunterladen
 		</button>
 		<embed src={pdfUrl} type="application/pdf" class="h-[80vh] w-full bg-white" />

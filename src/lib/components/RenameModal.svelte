@@ -110,7 +110,7 @@
 						{#if isSubmitting}
 							<span class="loading loading-spinner loading-sm"></span>
 						{:else}
-							<i class="fa-sharp fa-solid fa-check w-4 h-4"></i>
+							<i class="ph-duotone ph-check w-4 h-4"></i>
 						{/if}
 						Speichern
 					</button>

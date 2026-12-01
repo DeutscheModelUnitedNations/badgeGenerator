@@ -206,7 +206,7 @@
 		class:tab-active={mode === 'file'}
 		onclick={() => (mode = 'file')}
 	>
-		<i class="fa-sharp fa-solid fa-file-arrow-up w-4 h-4 mr-2"></i>
+		<i class="ph-duotone ph-file-arrow-up w-4 h-4 mr-2"></i>
 		Datei-Upload
 	</button>
 	<button
@@ -215,7 +215,7 @@
 		class:tab-active={mode === 'single'}
 		onclick={() => (mode = 'single')}
 	>
-		<i class="fa-sharp fa-solid fa-keyboard w-4 h-4 mr-2"></i>
+		<i class="ph-duotone ph-keyboard w-4 h-4 mr-2"></i>
 		Einzeleingabe
 	</button>
 </div>
@@ -246,7 +246,7 @@
 	<h2 class="dmun-h2 w-full max-w-lg">Vorlagen</h2>
 	<div class="join w-full max-w-lg">
 		<a href="/sample/badges.csv" download="sample-badges.csv" class="btn btn-primary join-item">
-			<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
+			<i class="ph-duotone ph-download-simple w-4 h-4"></i>
 			Beispiel CSV
 		</a>
 	</div>
@@ -274,7 +274,7 @@
 		</div>
 
 		<button class="btn btn-primary btn-sm w-full" onclick={downloadTemplate} disabled={selectedHeaders.size === 0}>
-			<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
+			<i class="ph-duotone ph-download-simple w-4 h-4"></i>
 			Vorlage herunterladen
 		</button>
 	</div>
@@ -304,7 +304,7 @@
 					class:tab-active={countryInputMode === 'country'}
 					onclick={() => switchCountryInputMode('country')}
 				>
-					<i class="fa-sharp fa-solid fa-flag w-3 h-3 mr-1"></i>
+					<i class="ph-duotone ph-flag w-3 h-3 mr-1"></i>
 					Land
 				</button>
 				<button
@@ -314,7 +314,7 @@
 					class:tab-active={countryInputMode === 'image'}
 					onclick={() => switchCountryInputMode('image')}
 				>
-					<i class="fa-sharp fa-solid fa-image w-3 h-3 mr-1"></i>
+					<i class="ph-duotone ph-image w-3 h-3 mr-1"></i>
 					Bild
 				</button>
 			</div>
@@ -330,7 +330,7 @@
 						readonly
 					/>
 					<button type="button" class="btn btn-primary" onclick={() => showCountryModal = true}>
-						<i class="fa-sharp fa-solid fa-magnifying-glass w-4 h-4"></i>
+						<i class="ph-duotone ph-magnifying-glass w-4 h-4"></i>
 						Suchen
 					</button>
 				</div>
@@ -359,7 +359,7 @@
 						readonly
 					/>
 					<button type="button" class="btn btn-primary" onclick={() => showImageModal = true}>
-						<i class="fa-sharp fa-solid fa-magnifying-glass w-4 h-4"></i>
+						<i class="ph-duotone ph-magnifying-glass w-4 h-4"></i>
 						Suchen
 					</button>
 				</div>
@@ -419,7 +419,7 @@
 			disabled={(!name && !committee) || (countryInputMode === 'image' ? (!countryName || !alternativeImage) : !countryAlpha2Code)}
 		>
 			Schild erstellen
-			<i class="fa-sharp fa-solid fa-arrow-right w-4 h-4"></i>
+			<i class="ph-duotone ph-arrow-right w-4 h-4"></i>
 		</button>
 	</form>
 {/if}
@@ -448,6 +448,6 @@
 <div class="divider mx-auto w-full max-w-lg"></div>
 
 <a href="/img" class="btn btn-primary w-full max-w-lg">
-	<i class="fa-sharp fa-solid fa-images w-5 h-5"></i>
+	<i class="ph-duotone ph-images w-5 h-5"></i>
 	Bilderliste
 </a>

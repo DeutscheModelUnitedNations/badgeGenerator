@@ -30,7 +30,7 @@
 
 	{#if tokenError}
 		<div class="alert alert-warning max-w-lg">
-			<i class="fa-sharp fa-solid fa-triangle-exclamation"></i>
+			<i class="ph-duotone ph-warning"></i>
 			<span>
 				{#if tokenError === 'expired'}
 					Der Link ist abgelaufen. Bitte fordere einen neuen Link an.

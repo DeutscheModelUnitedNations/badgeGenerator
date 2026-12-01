@@ -12,6 +12,8 @@ bun run check:watch  # Type checking in watch mode
 bun run format       # Format code with Prettier
 bun run lint         # Check code formatting
 bun run preview      # Preview production build
+bun run fallow       # Full fallow analysis (dead code, duplication, health)
+bun run fallow:audit # Gate only what this branch changed (same as CI + pre-push)
 ```
 
 ## Architecture Overview
@@ -42,10 +44,15 @@ Input (CSV/XLSX)
 ### PDF Generator Pattern
 
 Each generator uses async class lifecycle:
+
 1. `constructor()` - Initialize
 2. `initialize()` - Embed fonts, create page
 3. `generateContent()` - Draw images, text, branding
 4. `generate()` - Execute lifecycle, return page
+
+### Code Quality Gate
+
+[fallow](https://fallow.tools) (config: `.fallowrc.json`) runs `fallow audit` as a lefthook pre-push hook (`lefthook.yml`, installed by `bun install`) and in CI (`.github/workflows/fallow.yml`). The audit uses `--gate new-only`, so only findings introduced by the branch fail; pre-existing findings are reported as context.
 
 ### API Routes
 

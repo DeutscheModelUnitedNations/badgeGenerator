@@ -1,0 +1,9 @@
+{
+	"$schema": "./node_modules/fallow/schema.json",
+	"ignoreDependencies": [
+		// Run via CLI (lefthook, CI), never imported
+		"fallow",
+		// Read from node_modules by path in prepareFlags.ts
+		"flag-icons"
+	]
+}

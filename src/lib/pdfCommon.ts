@@ -6,15 +6,12 @@ import bwipjs from '@bwip-js/browser';
 // Not './cdn': that reads $env, which is unavailable in the PDF worker
 import { CDN_ASSETS, cdnProxyUrl } from './cdnAssets';
 
-export interface PageStyles {
-	margin: { left: number; right: number; top: number; bottom: number };
-	colors: {
-		gray: { r: number; g: number; b: number };
-		black: { r: number; g: number; b: number };
-		blue: { r: number; g: number; b: number };
-	};
-	fontSize: { title: number; heading: number; normal: number };
-	lineHeight: { normal: number };
+/** A rectangle in PDF points, origin bottom left. */
+export interface Box {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
 }
 
 async function fetchUint8Array(url: string): Promise<{ img: Uint8Array; type: string }> {
@@ -121,7 +118,7 @@ export function embedImageOnce(pdfDoc: PDFDocument, src: string): Promise<PDFIma
 export function drawImageContained(
 	page: PDFPage,
 	image: PDFImage,
-	box: { x: number; y: number; width: number; height: number },
+	box: Box,
 	options: { opacity?: number; rotate180?: boolean } = {}
 ) {
 	const scale = Math.min(box.width / image.width, box.height / image.height);
@@ -148,11 +145,7 @@ export function drawImageContained(
  * Draws a Code 128 barcode as vector bars, stretched to fill the given box.
  * Sharper in print than a raster image and needs no canvas (works in workers).
  */
-export function drawBarcode(
-	page: PDFPage,
-	text: string,
-	box: { x: number; y: number; width: number; height: number }
-) {
+export function drawBarcode(page: PDFPage, text: string, box: Box) {
 	const [symbol] = bwipjs.raw('code128', text, {}) as Array<{ sbs: number[] }>;
 	const modules = symbol.sbs.reduce((sum, w) => sum + w, 0);
 	const moduleWidth = box.width / modules;
@@ -269,41 +262,25 @@ export function drawText(
 	this_.page.drawText(text, options);
 }
 
-export function widthOfTextAtSize(_this: any, font: any, text: string, size: number) {
-	return font.widthOfTextAtSize(text, size);
-}
+/** Brand logo (URL) and conference name shown on badges, per brand. */
+const BRAND_INFO: Record<Brand, { brandLogo: string; conferenceName: (year: number) => string }> = {
+	'MUN-SH': {
+		brandLogo: cdnProxyUrl(CDN_ASSETS.brandLogo['MUN-SH']),
+		conferenceName: (year) => `Schleswig-Holstein ${year}`
+	},
+	MUNBW: {
+		brandLogo: cdnProxyUrl(CDN_ASSETS.brandLogo.MUNBW),
+		conferenceName: (year) => `Baden-Württemberg ${year}`
+	},
+	DMUN: { brandLogo: cdnProxyUrl(CDN_ASSETS.brandLogo.DMUN), conferenceName: () => '' },
+	// The UN emblem is not on the CDN and lives in `static/`
+	UN: { brandLogo: '/logo/un-logo.png', conferenceName: () => '' }
+};
 
 export function getBrandInfo(brand: Brand) {
-	// For color badges
-	/** URL of the brand logo PNG; the UN emblem is not on the CDN and lives in `static/` */
-	let brandLogo: string;
-	let primaryColor: string;
-	let conferenceName: string;
-	switch (brand) {
-		case 'MUN-SH':
-			brandLogo = cdnProxyUrl(CDN_ASSETS.brandLogo['MUN-SH']);
-			primaryColor = '#0089E3';
-			conferenceName = `Schleswig-Holstein ${new Date().getFullYear()}`;
-			break;
-		case 'MUNBW':
-			brandLogo = cdnProxyUrl(CDN_ASSETS.brandLogo.MUNBW);
-			primaryColor = '#0C4695';
-			conferenceName = `Baden-Württemberg ${new Date().getFullYear()}`;
-			break;
-		case 'DMUN':
-			brandLogo = cdnProxyUrl(CDN_ASSETS.brandLogo.DMUN);
-			primaryColor = '#01548F'; // DMUN-Blau
-			conferenceName = ``;
-			break;
-		case 'UN':
-			brandLogo = '/logo/un-logo.png';
-			primaryColor = '#5b92e5';
-			conferenceName = ``;
-			break;
-		default:
-			brandLogo = '';
-			primaryColor = '#000000';
-			conferenceName = '';
-	}
-	return { brandLogo, primaryColor, conferenceName };
+	const info = BRAND_INFO[brand];
+	return {
+		brandLogo: info?.brandLogo ?? '',
+		conferenceName: info?.conferenceName(new Date().getFullYear()) ?? ''
+	};
 }

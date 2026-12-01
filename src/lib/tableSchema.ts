@@ -1,32 +1,27 @@
 import { z } from 'zod';
 import WorldCountries from '@deutschemodelunitednations/world-countries';
 
+/** Lowercase ISO 3166-1 alpha-2 codes of all countries, plus `un` for the UN flag. */
+const VALID_COUNTRY_CODES = new Set([
+	...WorldCountries.map((country) => country.cca2.toLocaleLowerCase()),
+	'un'
+]);
+
+/** Empty values are allowed; the row-level checks below require a code or an image. */
+function isValidCountryCode(value: string | undefined): boolean {
+	return !value || VALID_COUNTRY_CODES.has(value.toLocaleLowerCase());
+}
+
 // Define a base schema with the common properties
 const rowSchema = z
 	.object({
 		name: z.string().optional(),
 		committee: z.string().optional(),
 		countryName: z.string().optional(),
-		countryAlpha2Code: z
-			.string()
-			.optional()
-			.refine(
-				(value) => {
-					if (
-						WorldCountries.map((country) => country.cca2.toLocaleLowerCase()).includes(
-							value?.toLocaleLowerCase() ?? ''
-						)
-					)
-						return true;
-					if (value?.toLocaleLowerCase() === 'un') return true;
-					if (value === '' || value === undefined) return true;
-					return false;
-				},
-				{
-					message:
-						'Zelle muss ein gültiger <strong>ISO 3166-1 alpha-2 Code</strong> oder <span class="badge badge-neutral">UN</span> für die UN-Flagge sein'
-				}
-			),
+		countryAlpha2Code: z.string().optional().refine(isValidCountryCode, {
+			message:
+				'Zelle muss ein gültiger <strong>ISO 3166-1 alpha-2 Code</strong> oder <span class="badge badge-neutral">UN</span> für die UN-Flagge sein'
+		}),
 
 		alternativeImage: z.string().optional(),
 		pronouns: z.string().optional(),

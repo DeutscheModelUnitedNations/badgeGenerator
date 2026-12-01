@@ -3,18 +3,16 @@ import type { ResolvedTableRow, ResolvedTableSchema } from './dataResolver';
 import type { Brand } from './types';
 import {
 	type PageStyles,
-	embedPngOnce,
+	embedImageOnce,
 	drawImageContained,
-	fetchFinalImageData,
-	drawImage,
+	getRowImageUrl,
+	drawBarcode,
 	getBrandInfo,
 	drawText,
 	widthOfTextAtSize,
 	loadCustomFonts
 } from './pdfCommon';
-import { setGenerationProgress } from './stores/progress.svelte';
-import { addWarning, WarningType } from './stores/warnings.svelte';
-import * as bwipjs from '@bwip-js/browser';
+import { WarningType, type GenerationReporter } from './generationEvents';
 
 const defaultStyles: PageStyles = {
 	margin: {
@@ -48,6 +46,7 @@ class PDFHorizontalBadgeGenerator {
 	brand!: Brand;
 	rowNumber!: number;
 	showTrimBorder: boolean;
+	reporter: GenerationReporter;
 
 	constructor(
 		pdfDoc: PDFDocument,
@@ -55,9 +54,11 @@ class PDFHorizontalBadgeGenerator {
 		rowData: ResolvedTableRow,
 		brand: Brand,
 		rowNumber: number,
+		reporter: GenerationReporter,
 		showTrimBorder: boolean = false
 	) {
 		this.pdfDoc = pdfDoc;
+		this.reporter = reporter;
 		this.styles = styles;
 		this.rowData = rowData;
 		this.brand = brand;
@@ -99,11 +100,6 @@ class PDFHorizontalBadgeGenerator {
 		// Replace duplicated code with a helper function
 		const { brandLogo, conferenceName } = getBrandInfo(this.brand);
 
-		const { img: flagImg, type: flagType } = await fetchFinalImageData(this.rowData, [
-			`${this.rowNumber}`,
-			this.rowData.alternativeImage ? 'alternativeImage' : 'countryAlpha2Code'
-		]);
-
 		const IMG_MARGIN_BOTTOM = 16;
 		const IMG_MARGIN_LEFT = 20;
 		const IMG_WIDTH = 100;
@@ -117,13 +113,10 @@ class PDFHorizontalBadgeGenerator {
 		};
 
 		try {
-			if (!flagImg || !flagType) {
-				throw new Error('Flag not found');
-			}
-			await drawImage(this, flagImg, flagType, imgPos);
+			this.page.drawImage(await embedImageOnce(this.pdfDoc, getRowImageUrl(this.rowData)), imgPos);
 		} catch (error) {
 			console.error('Error loading flag:', error);
-			addWarning({
+			this.reporter.warning({
 				type: WarningType.IMAGE,
 				message: 'Flagge / Bild konnte nicht geladen werden.',
 				path: [
@@ -147,7 +140,7 @@ class PDFHorizontalBadgeGenerator {
 		const LOGO_OFFSET_Y = 8;
 
 		try {
-			drawImageContained(this.page, await embedPngOnce(this.pdfDoc, brandLogo), {
+			drawImageContained(this.page, await embedImageOnce(this.pdfDoc, brandLogo), {
 				x: MIDDLE_OF_EMPTY_SPACE - LOGO_IMG_WIDTH / 2,
 				y: IMG_MARGIN_BOTTOM + (IMG_HEIGHT - LOGO_IMG_HEIGHT) / 2 + LOGO_OFFSET_Y,
 				width: LOGO_IMG_WIDTH,
@@ -160,23 +153,10 @@ class PDFHorizontalBadgeGenerator {
 		// Generate barcode if id is provided (under the flag)
 		if (this.rowData.id) {
 			try {
-				const barcodeCanvas = document.createElement('canvas');
-				bwipjs.toCanvas(barcodeCanvas, {
-					bcid: 'code128',
-					text: this.rowData.id,
-					scale: 3,
-					height: 6,
-					includetext: false
-				});
-				const barcodeImg = barcodeCanvas.toDataURL('image/png');
-				const barcodeData = barcodeImg.split(',')[1];
-				const barcodeUint8 = Uint8Array.from(atob(barcodeData), (c) => c.charCodeAt(0));
-				const pngImage = await this.pdfDoc.embedPng(barcodeUint8);
-
 				const BARCODE_WIDTH = IMG_WIDTH; // Same width as flag
 				const BARCODE_HEIGHT = 10;
 				const BARCODE_GAP = 2;
-				this.page.drawImage(pngImage, {
+				drawBarcode(this.page, this.rowData.id, {
 					x: IMG_MARGIN_LEFT,
 					y: IMG_MARGIN_BOTTOM - BARCODE_GAP - BARCODE_HEIGHT,
 					width: BARCODE_WIDTH,
@@ -277,20 +257,21 @@ class PDFHorizontalBadgeGenerator {
 export async function generateHorizontalBadgePDF(
 	fileData: ResolvedTableSchema,
 	brand: Brand,
+	reporter: GenerationReporter,
 	showTrimBorder: boolean = false
 ): Promise<Uint8Array> {
 	const pdfDoc = await PDFDocument.create();
 
 	// Create base pages
 	const pageGenerators = fileData.map(
-		(row, i) =>
-			new PDFHorizontalBadgeGenerator(pdfDoc, defaultStyles, row, brand, i, showTrimBorder)
+		(row, i) => new PDFHorizontalBadgeGenerator(pdfDoc, defaultStyles, row, brand, i, reporter, showTrimBorder)
 	);
 	// Generate all pages
 	for (let i = 0; i < pageGenerators.length; i++) {
 		await pageGenerators[i].generate();
-		setGenerationProgress(fileData.length, i + 1);
+		reporter.progress(i + 1, fileData.length);
 	}
 
+	reporter.saving();
 	return pdfDoc.save();
 }

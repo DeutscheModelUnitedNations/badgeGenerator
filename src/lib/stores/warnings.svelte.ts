@@ -1,15 +1,6 @@
-export enum WarningType {
-	SUPERSET = 'SUPERSET',
-	IMAGE = 'IMAGE',
-	TEXT = 'TEXT'
-}
+import type { Warning } from '$lib/generationEvents';
 
-export interface Warning {
-	type: WarningType;
-	message: string;
-	details?: string;
-	path: string[];
-}
+export { WarningType, type Warning } from '$lib/generationEvents';
 
 let warnings = $state<Warning[]>([]);
 

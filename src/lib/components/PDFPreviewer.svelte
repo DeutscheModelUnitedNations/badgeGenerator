@@ -1,15 +1,20 @@
 <script lang="ts">
+	import { onDestroy, untrack } from 'svelte';
 	import WarningTable from './WarningTable.svelte';
 
-	import { generatePDF } from '$lib/pdfCommon';
+	import { generatePDFInWorker } from '$lib/pdfWorkerClient';
 	import {
+		getGenerationPhase,
 		getGenerationProgressPercent,
-		getGenerationProgressText
+		getGenerationProgressText,
+		resetGenerationProgress,
+		setGenerationPhase,
+		setGenerationProgress
 	} from '$lib/stores/progress.svelte';
 	import { tableSchema, type TableRow } from '$lib/tableSchema';
 	import type { Brand, CountryNameLanguage, PDFType, PlacardTemplateOptions } from '$lib/types';
 	import type { SafeParseError } from 'zod';
-	import { getWarnings } from '$lib/stores/warnings.svelte';
+	import { addWarning, getWarnings, resetWarnings } from '$lib/stores/warnings.svelte';
 
 	interface Props {
 		fileData: any;
@@ -25,26 +30,68 @@
 
 	let validationFailed = $state<SafeParseError<TableRow>['error']['issues']>([]);
 	let pdfUrl = $state('');
+	let generationError = $state('');
+	let abortController: AbortController | undefined;
 
-	async function generatePreview() {
+	function setPdfUrl(url: string) {
+		if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+		pdfUrl = url;
+	}
+
+	async function generate() {
+		abortController?.abort();
+		const controller = new AbortController();
+		abortController = controller;
+
+		loading = true;
+		generationError = '';
+		setPdfUrl('');
+		resetGenerationProgress(fileData.length);
+		resetWarnings();
+
 		try {
-			const pdfBytes = await generatePDF(fileData, brand, type, showTrimBorder, placardTemplate, countryNameLanguage);
+			// Runs in a Web Worker; params are snapshotted because Svelte state
+			// proxies cannot be sent to a worker.
+			const pdfBytes = await generatePDFInWorker(
+				$state.snapshot({
+					fileData,
+					brand,
+					type,
+					showTrimBorder,
+					placardTemplate,
+					countryNameLanguage
+				}),
+				{
+					progress: (current, total) => setGenerationProgress(total, current),
+					saving: () => setGenerationPhase('saving'),
+					warning: addWarning
+				},
+				controller.signal
+			);
 			const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
-			pdfUrl = URL.createObjectURL(blob);
+			setPdfUrl(URL.createObjectURL(blob));
 		} catch (error) {
+			if (error instanceof DOMException && error.name === 'AbortError') return;
 			console.error('Error generating preview:', error);
+			generationError = error instanceof Error ? error.message : String(error);
 		} finally {
-			loading = false;
+			if (abortController === controller) {
+				abortController = undefined;
+				loading = false;
+			}
 		}
 	}
 
-	const generate = async () => {
-		loading = true;
-		await generatePreview();
-		return () => {
-			if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-		};
-	};
+	function cancel() {
+		abortController?.abort();
+		abortController = undefined;
+		loading = false;
+	}
+
+	onDestroy(() => {
+		abortController?.abort();
+		if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+	});
 
 	$effect(() => {
 		if (fileData) {
@@ -56,17 +103,17 @@
 		}
 	});
 
+	// Any option change invalidates the current PDF (and a running generation)
 	$effect(() => {
-		if (brand) {
-			pdfUrl = '';
-		}
-		if (type) {
-			pdfUrl = '';
-		}
-		// Track showTrimBorder, placardTemplate, and countryNameLanguage to trigger re-render when changed
+		brand;
+		type;
 		showTrimBorder;
 		placardTemplate;
 		countryNameLanguage;
+		untrack(() => {
+			cancel();
+			setPdfUrl('');
+		});
 	});
 </script>
 
@@ -82,33 +129,44 @@
 	{:else if loading}
 		<div class="flex flex-col items-center justify-center gap-2">
 			<span class="loading loading-dots loading-lg text-primary"></span>
-			<progress
-				class="progress progress-primary w-56"
-				value={getGenerationProgressPercent() ?? 0}
-				max="100"
-			></progress>
-			<div class="flex items-center justify-center gap-1 font-mono">
-				<span class="badge">{getGenerationProgressText()}</span>
-				<span class="badge">{getGenerationProgressPercent()}%</span>
-			</div>
+			{#if getGenerationPhase() === 'saving'}
+				<progress class="progress progress-primary w-56"></progress>
+				<span class="badge">PDF wird zusammengesetzt …</span>
+			{:else}
+				<progress
+					class="progress progress-primary w-56"
+					value={getGenerationProgressPercent() ?? 0}
+					max="100"
+				></progress>
+				<div class="flex items-center justify-center gap-1 font-mono">
+					<span class="badge">{getGenerationProgressText()}</span>
+					<span class="badge">{getGenerationProgressPercent()}%</span>
+				</div>
+			{/if}
 		</div>
-		<div class="alert alert-warning text-center">
+		<div class="alert alert-info text-center">
 			<span>
-				<strong>Der Prozess kann je nach Seitenanzahl mehrere Minuten in Anspruch nehmen.</strong
-				><br />Manchmal hängt der Fortschrittsbalken gerade bei vielen Seiten bei oder kurz vor
-				100%. Bitte warten, bis das PDF angezeigt wird. Wenn die Seite abstürzt, lohnt es sich, auf
-				„Warten“ zu klicken.
+				<strong>Das PDF wird im Hintergrund erstellt.</strong><br />Je nach Seitenanzahl kann das
+				einige Minuten dauern. Die Seite bleibt währenddessen bedienbar.
 			</span>
 		</div>
+		<button class="btn btn-outline w-full max-w-lg" onclick={cancel}>
+			<i class="fa-sharp fa-solid fa-xmark w-5 h-5"></i>
+			Abbrechen
+		</button>
 	{:else if pdfUrl === ''}
-		{#if fileData.length > 79}
+		{#if generationError}
+			<div class="alert alert-error w-auto">
+				<div class="text-center">
+					<strong>PDF konnte nicht erstellt werden.</strong><br />{generationError}
+				</div>
+			</div>
+		{/if}
+		{#if fileData.length > 299}
 			<div class="alert alert-warning w-auto">
 				<div class="text-center">
-					<strong
-						>Datensätze mit vielen Reihen (> 80) können zu langen Ladezeiten und sogar zu Abstürzen
-						führen.</strong
-					><br />Probieren könnt ihr es trotzdem – aber wenn es nicht funktioniert, teilt die Datei
-					in kleinere Teile auf.
+					<strong>Großer Datensatz ({fileData.length} Reihen).</strong><br />Die Erstellung läuft im
+					Hintergrund, kann aber etwas dauern. Bei Problemen die Datei in kleinere Teile aufteilen.
 				</div>
 			</div>
 		{/if}

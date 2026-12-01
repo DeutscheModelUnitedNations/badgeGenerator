@@ -3,17 +3,15 @@ import type { ResolvedTableRow, ResolvedTableSchema } from './dataResolver';
 import type { Brand, PlacardTemplateOptions } from './types';
 import {
 	type PageStyles,
-	embedPngOnce,
+	embedImageOnce,
 	drawImageContained,
-	fetchFinalImageData,
-	drawImage,
+	getRowImageUrl,
 	widthOfTextAtSize,
 	drawText,
 	loadCustomFonts
 } from './pdfCommon';
-import { CDN_ASSETS, cdnProxyUrl } from './cdn';
-import { resetGenerationProgress, setGenerationProgress } from '$lib/stores/progress.svelte';
-import { addWarning, WarningType } from './stores/warnings.svelte';
+import { WarningType, type GenerationReporter } from './generationEvents';
+import { CDN_ASSETS, cdnProxyUrl } from './cdnAssets';
 
 const defaultStyles: PageStyles = {
 	margin: {
@@ -47,6 +45,7 @@ class PDFPlacardGenerator {
 	brand!: Brand;
 	rowNumber!: number;
 	frontOverlayPage?: PDFEmbeddedPage;
+	reporter: GenerationReporter;
 
 	constructor(
 		pdfDoc: PDFDocument,
@@ -54,9 +53,11 @@ class PDFPlacardGenerator {
 		rowData: ResolvedTableRow,
 		brand: Brand,
 		rowNumber: number,
+		reporter: GenerationReporter,
 		frontOverlayPage?: PDFEmbeddedPage
 	) {
 		this.pdfDoc = pdfDoc;
+		this.reporter = reporter;
 		this.styles = styles;
 		this.rowData = rowData;
 		this.brand = brand;
@@ -141,7 +142,7 @@ class PDFPlacardGenerator {
 
 		if (watermark) {
 			try {
-				const logo = await embedPngOnce(this.pdfDoc, cdnProxyUrl(watermark));
+				const logo = await embedImageOnce(this.pdfDoc, cdnProxyUrl(watermark));
 				const box = (centerX: number, bottomY: number) => ({
 					x: centerX - LOGO_IMG_WIDTH / 2,
 					y: bottomY,
@@ -172,10 +173,6 @@ class PDFPlacardGenerator {
 			}
 		}
 
-		const { img: flagImgData, type: flagImgType } = await fetchFinalImageData(this.rowData, [
-			`${this.rowNumber}`,
-			this.rowData.alternativeImage ? 'alternativeImage' : 'countryAlpha2Code'
-		]);
 		const MARGIN_FROM_MIDDLE = 20;
 		const IMG_WIDTH = 200;
 		const IMG_HEIGHT = 150;
@@ -198,18 +195,16 @@ class PDFPlacardGenerator {
 		};
 
 		try {
-			if (!flagImgData || !flagImgType) {
-				throw new Error('Flag not found');
-			}
+			const flagImage = await embedImageOnce(this.pdfDoc, getRowImageUrl(this.rowData));
 			// Top half flag (always draw)
-			await drawImage(this, flagImgData, flagImgType, img1Pos);
+			this.page.drawImage(flagImage, img1Pos);
 			// Bottom half flag - skip if front overlay
 			if (!this.frontOverlayPage) {
-				await drawImage(this, flagImgData, flagImgType, img2Pos);
+				this.page.drawImage(flagImage, img2Pos);
 			}
 		} catch (error) {
 			console.warn('Error loading flag:', error);
-			addWarning({
+			this.reporter.warning({
 				type: WarningType.IMAGE,
 				message: 'Flagge / Bild konnte nicht geladen werden. Ist das Bild verfügbar?',
 				path: [
@@ -334,6 +329,7 @@ class PDFPlacardGenerator {
 export async function generatePlacardPDF(
 	fileData: ResolvedTableSchema,
 	brand: Brand,
+	reporter: GenerationReporter,
 	templateOptions?: PlacardTemplateOptions
 ): Promise<Uint8Array> {
 	try {
@@ -341,42 +337,41 @@ export async function generatePlacardPDF(
 
 		// Load and prepare template if provided
 		let frontOverlayPage: PDFEmbeddedPage | undefined;
-		let templateDoc: PDFDocument | undefined;
+		let backPage: PDFEmbeddedPage | undefined;
 
 		if (templateOptions) {
-			templateDoc = await PDFDocument.load(templateOptions.templateBytes);
+			const templateDoc = await PDFDocument.load(templateOptions.templateBytes);
 
 			// Embed front overlay page if mode is 'front' or 'both'
 			if (templateOptions.mode === 'front' || templateOptions.mode === 'both') {
 				const [embeddedPage] = await pdfDoc.embedPdf(templateDoc, [0]);
 				frontOverlayPage = embeddedPage;
 			}
+
+			// Embed the back page once and draw it after every placard, so its
+			// resources are stored a single time instead of copied per row.
+			if (templateOptions.mode === 'back' || templateOptions.mode === 'both') {
+				const backPageIndex = templateOptions.mode === 'back' ? 0 : 1;
+				if (backPageIndex < templateDoc.getPageCount()) {
+					[backPage] = await pdfDoc.embedPdf(templateDoc, [backPageIndex]);
+				}
+			}
 		}
 
 		for (let i = 0; i < fileData.length; i++) {
 			const row = fileData[i];
-			const generator = new PDFPlacardGenerator(
-				pdfDoc,
-				defaultStyles,
-				row,
-				brand,
-				i,
-				frontOverlayPage
-			);
+			const generator = new PDFPlacardGenerator(pdfDoc, defaultStyles, row, brand, i, reporter, frontOverlayPage);
 			await generator.generate();
 
 			// Insert back page after each placard if template mode is 'back' or 'both'
-			if (templateDoc && (templateOptions?.mode === 'back' || templateOptions?.mode === 'both')) {
-				const backPageIndex = templateOptions?.mode === 'back' ? 0 : 1;
-				if (backPageIndex < templateDoc.getPageCount()) {
-					const [copiedBackPage] = await pdfDoc.copyPages(templateDoc, [backPageIndex]);
-					pdfDoc.addPage(copiedBackPage);
-				}
+			if (backPage) {
+				pdfDoc.addPage([backPage.width, backPage.height]).drawPage(backPage);
 			}
 
-			setGenerationProgress(fileData.length, i + 1);
+			reporter.progress(i + 1, fileData.length);
 		}
 
+		reporter.saving();
 		return pdfDoc.save();
 	} catch (error) {
 		console.error('Error generating placard PDF:', error);

@@ -1,14 +1,8 @@
-import { rgb, type PDFDocument, type PDFFont } from 'pdf-lib';
-import type { Brand, CountryNameLanguage, PDFType, PlacardTemplateOptions } from './types';
-import type { TableSchema } from './tableSchema';
-import { generatePlacardPDF } from './placardGeneration';
-import { generateVerticalBadgePDF } from './verticalBadgeGeneration';
-import { generateHorizontalBadgePDF } from './horizontalBadgeGeneration';
-import { generateFlagPDF } from './flagGeneration';
-import { resetGenerationProgress } from './stores/progress.svelte';
-import { addWarning, resetWarnings, WarningType } from './stores/warnings.svelte';
-import { resolveTableData } from './dataResolver';
+import { rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import type { Brand } from './types';
+import { WarningType, type GenerationReporter } from './generationEvents';
 import fontkit from '@pdf-lib/fontkit';
+import bwipjs from '@bwip-js/browser';
 
 export interface PageStyles {
 	margin: { left: number; right: number; top: number; bottom: number };
@@ -37,26 +31,81 @@ export async function fetchUint8Array(url: string): Promise<{ img: Uint8Array; t
 	return { img: new Uint8Array(arrayBuffer), type: blob.type };
 }
 
-export async function fetchFinalImageData(
-	rowData: {
-		alternativeImage?: string;
-		countryAlpha2Code?: string;
-	},
-	path: string[]
-): Promise<{ img: Uint8Array | undefined; type: string | undefined }> {
-	try {
-		if (rowData.alternativeImage) {
-			if (rowData.alternativeImage.startsWith('dmun')) {
-				return await fetchUint8Array(`/logo/color/dmun.png`);
-			}
-			return await fetchUint8Array(`/api/img/${encodeURIComponent(rowData.alternativeImage)}`);
-		} else {
-			return await fetchUint8Array(`/flags/${rowData.countryAlpha2Code?.toLowerCase()}.png`);
-		}
-	} catch (error: any) {
-		console.error(error);
-		return { img: undefined, type: undefined };
+/** URL of the flag or alternative image shown for a row. */
+export function getRowImageUrl(rowData: {
+	alternativeImage?: string;
+	countryAlpha2Code?: string;
+}): string {
+	if (rowData.alternativeImage) {
+		if (rowData.alternativeImage.startsWith('dmun')) return '/logo/color/dmun.png';
+		return `/api/img/${encodeURIComponent(rowData.alternativeImage)}`;
 	}
+	return `/flags/${rowData.countryAlpha2Code?.toLowerCase()}.png`;
+}
+
+function isJpeg(bytes: Uint8Array) {
+	return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+}
+function isPng(bytes: Uint8Array) {
+	return bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+}
+
+/**
+ * Images are fetched, decoded and embedded once per document and shared by
+ * every page that draws them. pdf-lib compresses each embedded image during
+ * `save()`, so embedding the same logo on every page made `save()` the
+ * slowest step by far and bloated the file.
+ *
+ * A failed load stays cached as a rejected promise, so a missing image is not
+ * refetched for every row that uses it.
+ */
+const embeddedImages = new WeakMap<PDFDocument, Map<string, Promise<PDFImage>>>();
+export function embedImageOnce(pdfDoc: PDFDocument, url: string): Promise<PDFImage> {
+	let docImages = embeddedImages.get(pdfDoc);
+	if (!docImages) {
+		docImages = new Map();
+		embeddedImages.set(pdfDoc, docImages);
+	}
+	let image = docImages.get(url);
+	if (!image) {
+		image = fetchUint8Array(url).then(({ img, type }) => {
+			if (isJpeg(img)) return pdfDoc.embedJpg(img);
+			if (isPng(img)) return pdfDoc.embedPng(img);
+			throw new Error(`Unsupported image type ${type || 'unknown'} (${url})`);
+		});
+		// Avoid unhandled rejection noise; callers still see the error.
+		image.catch(() => {});
+		docImages.set(url, image);
+	}
+	return image;
+}
+
+/**
+ * Draws a Code 128 barcode as vector bars, stretched to fill the given box.
+ * Sharper in print than a raster image and needs no canvas (works in workers).
+ */
+export function drawBarcode(
+	page: PDFPage,
+	text: string,
+	box: { x: number; y: number; width: number; height: number }
+) {
+	const [symbol] = bwipjs.raw('code128', text, {}) as Array<{ sbs: number[] }>;
+	const modules = symbol.sbs.reduce((sum, w) => sum + w, 0);
+	const moduleWidth = box.width / modules;
+	let x = box.x;
+	symbol.sbs.forEach((w, i) => {
+		// sbs alternates bar, space, bar, ... starting with a bar
+		if (i % 2 === 0) {
+			page.drawRectangle({
+				x,
+				y: box.y,
+				width: w * moduleWidth,
+				height: box.height,
+				color: rgb(0, 0, 0)
+			});
+		}
+		x += w * moduleWidth;
+	});
 }
 
 /**
@@ -136,19 +185,18 @@ export async function loadCustomFonts(
 	return { regular, bold };
 }
 
-export async function drawImage(this_: any, img: Uint8Array, type: string, options: {}) {
-	if (type === 'image/jpeg' || type === 'image/jpg')
-		return this_.page.drawImage(await this_.pdfDoc.embedJpg(img), options);
-	else if (type === 'image/png')
-		return this_.page.drawImage(await this_.pdfDoc.embedPng(img), options);
-}
-
-export function drawText(this_: any, font: any, text: string, options: any, path: string[]) {
+export function drawText(
+	this_: { page: PDFPage; reporter: GenerationReporter },
+	font: PDFFont,
+	text: string,
+	options: Parameters<PDFPage['drawText']>[1] & { size: number },
+	path: string[]
+) {
 	this_.page.setFont(font);
 	const { width: pageWidth } = this_.page.getSize();
 	const textWidth = font.widthOfTextAtSize(text, options.size);
 	if (pageWidth - 10 < textWidth) {
-		addWarning({
+		this_.reporter.warning({
 			type: WarningType.SUPERSET,
 			message: 'Text überschreitet eventuell die Seitenränder.',
 			details: text,
@@ -194,32 +242,4 @@ export function getBrandInfo(brand: Brand) {
 			conferenceName = '';
 	}
 	return { brandLogo, primaryColor, conferenceName };
-}
-
-export async function generatePDF(
-	fileData: TableSchema,
-	brand: Brand,
-	type: PDFType,
-	showTrimBorder: boolean = false,
-	placardTemplate?: PlacardTemplateOptions,
-	countryNameLanguage: CountryNameLanguage = 'deu'
-) {
-	// Resolve missing countryName and name fields before generation
-	const resolvedData = resolveTableData(fileData, countryNameLanguage);
-
-	resetGenerationProgress(resolvedData.length);
-	resetWarnings();
-
-	switch (type) {
-		case 'PLACARD':
-			return await generatePlacardPDF(resolvedData, brand, placardTemplate);
-		case 'VERTICAL_BADGE':
-			return await generateVerticalBadgePDF(resolvedData, brand, showTrimBorder);
-		case 'HORIZONTAL_BADGE':
-			return await generateHorizontalBadgePDF(resolvedData, brand, showTrimBorder);
-		case 'FLAG':
-			return await generateFlagPDF(resolvedData, showTrimBorder);
-		default:
-			throw new Error('PDF type not supported');
-	}
 }

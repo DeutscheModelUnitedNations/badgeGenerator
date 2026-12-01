@@ -116,7 +116,7 @@
 	<div
 		role="button"
 		tabindex="0"
-		class="border-2 border-dashed rounded-lg p-8 text-center transition-all cursor-pointer
+		class="border-2 border-dashed p-8 text-center transition-all cursor-pointer
 			{isDragging ? 'border-primary bg-primary/10' : 'border-base-300 hover:border-primary/50'}"
 		ondragenter={handleDragEnter}
 		ondragleave={handleDragLeave}
@@ -152,8 +152,8 @@
 			</div>
 		{:else}
 			<div class="flex flex-col items-center gap-2">
-				<i class="fa-duotone fa-cloud-arrow-up text-5xl text-base-content/50"></i>
-				<p class="font-medium">
+				<i class="fa-sharp-duotone fa-sharp fa-solid fa-cloud-arrow-up text-5xl text-base-content/50"></i>
+				<p class="font-bold">
 					{isDragging ? 'Dateien hier ablegen' : 'Bilder hierher ziehen oder klicken'}
 				</p>
 				<p class="text-sm text-base-content/60">PNG, JPG, JPEG, SVG (max. 10MB)</p>

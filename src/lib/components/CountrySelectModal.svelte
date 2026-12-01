@@ -53,19 +53,19 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-	class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+	class="fixed inset-0 z-50 flex items-center justify-center bg-neutral/80 p-4"
 	onclick={handleBackdropClick}
 	onkeydown={handleKeydown}
 	role="dialog"
 	aria-modal="true"
 	tabindex="-1"
 >
-	<div class="bg-base-100 rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] flex flex-col">
+	<div class="bg-base-100 max-w-2xl w-full max-h-[80vh] flex flex-col">
 		<!-- Header -->
 		<div class="p-4 border-b border-base-300 flex justify-between items-center">
-			<h3 class="text-lg font-semibold">Land auswählen</h3>
-			<button class="btn btn-ghost btn-sm btn-circle" onclick={onClose} aria-label="Schließen">
-				<i class="fa-solid fa-xmark w-5 h-5"></i>
+			<h3 class="text-lg font-bold">Land auswählen</h3>
+			<button class="btn btn-ghost btn-sm btn-square" onclick={onClose} aria-label="Schließen">
+				<i class="fa-sharp fa-solid fa-xmark w-5 h-5"></i>
 			</button>
 		</div>
 
@@ -90,7 +90,7 @@
 					{#each filteredCountries as country}
 						<button
 							type="button"
-							class="group relative aspect-[4/3] bg-base-200 rounded-lg overflow-hidden hover:ring-2 hover:ring-primary focus:ring-2 focus:ring-primary transition-all"
+							class="group relative aspect-[4/3] bg-base-200 overflow-hidden hover:ring-2 hover:ring-primary focus:ring-2 focus:ring-primary transition-all"
 							onclick={() => onSelect(country.code, country.name)}
 						>
 							<img
@@ -98,7 +98,7 @@
 								alt={country.name}
 								class="w-full h-full object-cover"
 							/>
-							<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2">
+							<div class="absolute inset-x-0 bottom-0 bg-neutral/90 p-2">
 								<p class="text-white text-xs truncate">{country.name}</p>
 							</div>
 						</button>

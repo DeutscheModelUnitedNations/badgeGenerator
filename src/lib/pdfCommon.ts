@@ -59,15 +59,79 @@ export async function fetchFinalImageData(
 	}
 }
 
-export async function loadCustomFonts(pdfDoc: PDFDocument): Promise<{ regular: PDFFont; bold: PDFFont }> {
+/**
+ * Hausschrift of the DMUN Corporate Design is Outfit (Regular 400 / Bold 700).
+ * Outfit only covers Latin scripts, so pages whose text needs other glyphs
+ * (e.g. Cyrillic or Greek country names) fall back to Inter.
+ */
+const FONT_FILES = {
+	outfit: { regular: '/fonts/Outfit-Regular.ttf', bold: '/fonts/Outfit-Bold.ttf' },
+	inter: { regular: '/fonts/Inter-Regular.ttf', bold: '/fonts/Inter-Bold.ttf' }
+} as const;
+type FontFamily = keyof typeof FONT_FILES;
+type FontWeight = 'regular' | 'bold';
+
+const fontBytesCache = new Map<string, Promise<ArrayBuffer>>();
+function loadFontBytes(url: string): Promise<ArrayBuffer> {
+	let bytes = fontBytesCache.get(url);
+	if (!bytes) {
+		bytes = fetch(url).then((res) => {
+			if (!res.ok) throw new Error(`${res.status}: ${res.statusText} (${url})`);
+			return res.arrayBuffer();
+		});
+		bytes.catch(() => fontBytesCache.delete(url));
+		fontBytesCache.set(url, bytes);
+	}
+	return bytes;
+}
+
+let outfitGlyphCheck: Promise<(codePoint: number) => boolean> | undefined;
+function getOutfitGlyphCheck() {
+	outfitGlyphCheck ??= Promise.all(
+		(['regular', 'bold'] as const).map(async (weight) =>
+			fontkit.create(new Uint8Array(await loadFontBytes(FONT_FILES.outfit[weight])))
+		)
+	).then((fonts) => (codePoint: number) => fonts.every((f) => f.hasGlyphForCodePoint(codePoint)));
+	outfitGlyphCheck.catch(() => (outfitGlyphCheck = undefined));
+	return outfitGlyphCheck;
+}
+
+// Fonts are embedded once per document and shared by all its pages.
+const embeddedFonts = new WeakMap<PDFDocument, Map<string, Promise<PDFFont>>>();
+function embedFontOnce(pdfDoc: PDFDocument, family: FontFamily, weight: FontWeight) {
+	let docFonts = embeddedFonts.get(pdfDoc);
+	if (!docFonts) {
+		docFonts = new Map();
+		embeddedFonts.set(pdfDoc, docFonts);
+	}
+	const key = `${family}-${weight}`;
+	let font = docFonts.get(key);
+	if (!font) {
+		font = loadFontBytes(FONT_FILES[family][weight]).then((bytes) => pdfDoc.embedFont(bytes));
+		docFonts.set(key, font);
+	}
+	return font;
+}
+
+/**
+ * Loads the fonts for one page. Pass every text that will be drawn on the page
+ * so a fallback can be chosen if Outfit is missing glyphs for any of them.
+ */
+export async function loadCustomFonts(
+	pdfDoc: PDFDocument,
+	texts: (string | undefined | null)[] = []
+): Promise<{ regular: PDFFont; bold: PDFFont }> {
 	pdfDoc.registerFontkit(fontkit);
-	const [regularBytes, boldBytes] = await Promise.all([
-		fetch('/fonts/Inter-Regular.ttf').then((res) => res.arrayBuffer()),
-		fetch('/fonts/Inter-Bold.ttf').then((res) => res.arrayBuffer())
-	]);
+	const hasGlyph = await getOutfitGlyphCheck();
+	const coveredByOutfit = texts.every(
+		(text) =>
+			!text ||
+			Array.from(text).every((char) => /\s/.test(char) || hasGlyph(char.codePointAt(0)!))
+	);
+	const family: FontFamily = coveredByOutfit ? 'outfit' : 'inter';
 	const [regular, bold] = await Promise.all([
-		pdfDoc.embedFont(regularBytes),
-		pdfDoc.embedFont(boldBytes)
+		embedFontOnce(pdfDoc, family, 'regular'),
+		embedFontOnce(pdfDoc, family, 'bold')
 	]);
 	return { regular, bold };
 }
@@ -116,7 +180,7 @@ export function getBrandInfo(brand: Brand) {
 			break;
 		case "DMUN":
 			brandLogo = '/logo/color/dmun-brand-logo.png';
-			primaryColor = '#3d7dd2';
+			primaryColor = '#01548F'; // DMUN-Blau
 			conferenceName = ``;
 			break;
 		case 'UN':

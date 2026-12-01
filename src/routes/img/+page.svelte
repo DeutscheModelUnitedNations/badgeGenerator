@@ -146,16 +146,16 @@
 	<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 		<div class="flex items-center gap-3">
 			<a href="/" class="btn btn-ghost btn-sm" aria-label="Zurück zur Startseite">
-				<i class="fa-solid fa-arrow-left w-5 h-5"></i>
+				<i class="fa-sharp fa-solid fa-arrow-left w-5 h-5"></i>
 			</a>
-			<h1 class="text-2xl font-bold">Bilderliste</h1>
+			<h1 class="dmun-h1">Bilderliste</h1>
 			<span class="badge badge-ghost">{data.images.length}</span>
 		</div>
 	</div>
 
 	<!-- Info alert -->
 	<div class="alert mb-6">
-		<i class="fa-solid fa-circle-info w-5 h-5 shrink-0"></i>
+		<i class="fa-sharp fa-solid fa-circle-info w-5 h-5 shrink-0"></i>
 		<div>
 			<p>
 				Nutze den Bildnamen in der Spalte <strong>"alternativeImage"</strong> deiner Datentabelle (ohne
@@ -189,10 +189,10 @@
 		<!-- Sort dropdown -->
 		<div class="dropdown dropdown-end">
 			<div tabindex="0" role="button" class="btn btn-ghost gap-2">
-				<i class="fa-solid fa-arrow-up-wide-short w-4 h-4"></i>
+				<i class="fa-sharp fa-solid fa-arrow-up-wide-short w-4 h-4"></i>
 				Sortieren
 			</div>
-			<ul class="dropdown-content z-10 menu p-2 shadow bg-base-100 rounded-box w-52">
+			<ul class="dropdown-content z-10 menu p-2 bg-base-100 border border-base-300 w-52">
 				<li>
 					<button class:active={sortField === 'title'} onclick={() => handleSort('title')}>
 						Name {sortField === 'title' ? (sortOrder === 'asc' ? '↑' : '↓') : ''}
@@ -223,14 +223,14 @@
 				onclick={() => setViewMode('grid')}
 				title="Rasteransicht"
 			>
-				<i class="fa-solid fa-grid-2 w-4 h-4"></i>
+				<i class="fa-sharp fa-solid fa-grid-2 w-4 h-4"></i>
 			</button>
 			<button
 				class="btn btn-sm join-item {viewMode === 'table' ? 'btn-active' : ''}"
 				onclick={() => setViewMode('table')}
 				title="Listenansicht"
 			>
-				<i class="fa-solid fa-list w-4 h-4"></i>
+				<i class="fa-sharp fa-solid fa-list w-4 h-4"></i>
 			</button>
 		</div>
 	</div>
@@ -272,15 +272,15 @@
 {#if deleteConfirmImage}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-neutral/80 p-4"
 		onclick={(e) => e.target === e.currentTarget && (deleteConfirmImage = null)}
 		onkeydown={(e) => e.key === 'Escape' && (deleteConfirmImage = null)}
 		role="dialog"
 		aria-modal="true"
 		tabindex="-1"
 	>
-		<div class="bg-base-100 rounded-lg shadow-xl max-w-sm w-full p-6">
-			<h3 class="text-lg font-semibold mb-2">Bild löschen?</h3>
+		<div class="bg-base-100 max-w-sm w-full p-6">
+			<h3 class="dmun-h3 mb-2">Bild löschen?</h3>
 			<p class="text-base-content/70 mb-4">
 				Möchtest du <strong>"{deleteConfirmImage.title}"</strong> wirklich löschen? Diese Aktion kann
 				nicht rückgängig gemacht werden.

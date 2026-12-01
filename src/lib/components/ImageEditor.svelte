@@ -130,11 +130,11 @@
 	<div class="flex-1 flex items-center justify-center bg-base-200 p-4 min-h-[300px]">
 		<div
 			bind:this={previewContainer}
-			class="relative w-full max-w-lg overflow-hidden rounded-lg shadow-lg"
+			class="relative w-full max-w-lg overflow-hidden"
 			style="aspect-ratio: 4/3; background-color: {backgroundColor};"
 		>
 			<!-- 4:3 guide overlay -->
-			<div class="absolute inset-0 pointer-events-none border-2 border-dashed border-white/30 rounded-lg z-10"></div>
+			<div class="absolute inset-0 pointer-events-none border-2 border-dashed border-white/30 z-10"></div>
 
 			<!-- Draggable image -->
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -148,7 +148,7 @@
 			/>
 
 			{#if canPan}
-				<div class="absolute bottom-2 left-2 text-xs text-white/70 bg-black/50 px-2 py-1 rounded z-20">
+				<div class="absolute bottom-2 left-2 text-xs text-white/70 bg-black/50 px-2 py-1 z-20">
 					Zum Verschieben ziehen
 				</div>
 			{/if}
@@ -157,7 +157,7 @@
 
 	<!-- Controls sidebar -->
 	<div class="w-full md:w-72 p-4 border-t md:border-t-0 md:border-l border-base-300">
-		<h3 class="text-lg font-semibold mb-4">Bild bearbeiten</h3>
+		<h3 class="text-lg font-bold mb-4">Bild bearbeiten</h3>
 
 		<div class="space-y-5">
 			<!-- Zoom slider -->
@@ -196,7 +196,7 @@
 					<input
 						type="color"
 						bind:value={backgroundColor}
-						class="w-10 h-10 rounded cursor-pointer border border-base-300"
+						class="w-10 h-10 cursor-pointer border border-base-300"
 					/>
 					<input
 						type="text"
@@ -209,7 +209,7 @@
 				<div class="flex gap-1 mt-2">
 					{#each ['#ffffff', '#000000', '#1f2937', '#f3f4f6'] as color}
 						<button
-							class="w-6 h-6 rounded border border-base-300"
+							class="w-6 h-6 border border-base-300"
 							style="background-color: {color};"
 							onclick={() => (backgroundColor = color)}
 							title={color}
@@ -220,7 +220,7 @@
 
 			<!-- Reset button -->
 			<button class="btn btn-ghost btn-sm w-full" onclick={handleReset}>
-				<i class="fa-solid fa-rotate-left w-4 h-4"></i>
+				<i class="fa-sharp fa-solid fa-rotate-left w-4 h-4"></i>
 				Zurücksetzen
 			</button>
 		</div>
@@ -228,7 +228,7 @@
 		<!-- Error message -->
 		{#if errorMessage}
 			<div class="alert alert-error text-sm">
-				<i class="fa-solid fa-circle-exclamation w-4 h-4 shrink-0"></i>
+				<i class="fa-sharp fa-solid fa-circle-exclamation w-4 h-4 shrink-0"></i>
 				<span>{errorMessage}</span>
 			</div>
 		{/if}
@@ -240,12 +240,12 @@
 					<span class="loading loading-spinner loading-sm"></span>
 					Speichern...
 				{:else}
-					<i class="fa-solid fa-floppy-disk w-4 h-4"></i>
+					<i class="fa-sharp fa-solid fa-floppy-disk w-4 h-4"></i>
 					Speichern
 				{/if}
 			</button>
 			<button class="btn btn-ghost btn-block" onclick={onCancel} disabled={isSaving}>
-				<i class="fa-solid fa-xmark w-4 h-4"></i>
+				<i class="fa-sharp fa-solid fa-xmark w-4 h-4"></i>
 				Abbrechen
 			</button>
 		</div>

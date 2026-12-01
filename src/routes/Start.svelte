@@ -193,7 +193,10 @@
 	});
 </script>
 
-<h1 class="text-4xl">Namens- und Länderschilder</h1>
+<div class="flex w-full max-w-lg flex-col gap-4">
+	<span class="dmun-stripe"></span>
+	<h1 class="text-4xl font-extralight text-base-content sm:text-5xl">Namens- und Länderschilder</h1>
+</div>
 
 <!-- Mode toggle tabs -->
 <div role="tablist" class="tabs tabs-box w-full max-w-lg">
@@ -203,7 +206,7 @@
 		class:tab-active={mode === 'file'}
 		onclick={() => (mode = 'file')}
 	>
-		<i class="fa-solid fa-file-arrow-up w-4 h-4 mr-2"></i>
+		<i class="fa-sharp fa-solid fa-file-arrow-up w-4 h-4 mr-2"></i>
 		Datei-Upload
 	</button>
 	<button
@@ -212,14 +215,14 @@
 		class:tab-active={mode === 'single'}
 		onclick={() => (mode = 'single')}
 	>
-		<i class="fa-solid fa-keyboard w-4 h-4 mr-2"></i>
+		<i class="fa-sharp fa-solid fa-keyboard w-4 h-4 mr-2"></i>
 		Einzeleingabe
 	</button>
 </div>
 
 {#if mode === 'file'}
 	<!-- File upload mode -->
-	<h3 class="text-xl">Quelldatei (.xlsx oder .csv) hier ablegen</h3>
+	<h2 class="dmun-h2 w-full max-w-lg">Quelldatei (.xlsx oder .csv) hier ablegen</h2>
 	<input
 		type="file"
 		accept=".xlsx,.csv"
@@ -240,17 +243,17 @@
 
 	<div class="divider mx-auto w-full max-w-lg"></div>
 
-	<h3 class="text-xl">Vorlagen</h3>
-	<div class="join mb-4">
+	<h2 class="dmun-h2 w-full max-w-lg">Vorlagen</h2>
+	<div class="join w-full max-w-lg">
 		<a href="/sample/badges.csv" download="sample-badges.csv" class="btn btn-primary join-item">
-			<i class="fa-solid fa-download w-4 h-4"></i>
+			<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
 			Beispiel CSV
 		</a>
 	</div>
 
 	<!-- Template generator -->
-	<div class="w-full max-w-lg p-4 border border-base-300 rounded-lg bg-base-200">
-		<h4 class="font-bold mb-2">Leere Vorlage erstellen</h4>
+	<div class="w-full max-w-lg bg-base-200 p-6">
+		<h3 class="dmun-h3 mb-2">Leere Vorlage erstellen</h3>
 		<p class="text-sm text-base-content/70 mb-3">Wähle die Spalten für deine Vorlage:</p>
 
 		<div class="space-y-2 mb-4">
@@ -263,7 +266,7 @@
 						onchange={() => toggleHeader(header.key)}
 					/>
 					<div>
-						<span class="font-medium">{header.label}</span>
+						<span class="font-bold">{header.label}</span>
 						<span class="text-xs text-base-content/60 block">{header.description}</span>
 					</div>
 				</label>
@@ -271,7 +274,7 @@
 		</div>
 
 		<button class="btn btn-primary btn-sm w-full" onclick={downloadTemplate} disabled={selectedHeaders.size === 0}>
-			<i class="fa-solid fa-download w-4 h-4"></i>
+			<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
 			Vorlage herunterladen
 		</button>
 	</div>
@@ -301,7 +304,7 @@
 					class:tab-active={countryInputMode === 'country'}
 					onclick={() => switchCountryInputMode('country')}
 				>
-					<i class="fa-solid fa-flag w-3 h-3 mr-1"></i>
+					<i class="fa-sharp fa-solid fa-flag w-3 h-3 mr-1"></i>
 					Land
 				</button>
 				<button
@@ -311,7 +314,7 @@
 					class:tab-active={countryInputMode === 'image'}
 					onclick={() => switchCountryInputMode('image')}
 				>
-					<i class="fa-solid fa-image w-3 h-3 mr-1"></i>
+					<i class="fa-sharp fa-solid fa-image w-3 h-3 mr-1"></i>
 					Bild
 				</button>
 			</div>
@@ -327,7 +330,7 @@
 						readonly
 					/>
 					<button type="button" class="btn btn-primary" onclick={() => showCountryModal = true}>
-						<i class="fa-solid fa-magnifying-glass w-4 h-4"></i>
+						<i class="fa-sharp fa-solid fa-magnifying-glass w-4 h-4"></i>
 						Suchen
 					</button>
 				</div>
@@ -356,7 +359,7 @@
 						readonly
 					/>
 					<button type="button" class="btn btn-primary" onclick={() => showImageModal = true}>
-						<i class="fa-solid fa-magnifying-glass w-4 h-4"></i>
+						<i class="fa-sharp fa-solid fa-magnifying-glass w-4 h-4"></i>
 						Suchen
 					</button>
 				</div>
@@ -416,7 +419,7 @@
 			disabled={(!name && !committee) || (countryInputMode === 'image' ? (!countryName || !alternativeImage) : !countryAlpha2Code)}
 		>
 			Schild erstellen
-			<i class="fa-solid fa-arrow-right w-4 h-4"></i>
+			<i class="fa-sharp fa-solid fa-arrow-right w-4 h-4"></i>
 		</button>
 	</form>
 {/if}
@@ -445,6 +448,6 @@
 <div class="divider mx-auto w-full max-w-lg"></div>
 
 <a href="/img" class="btn btn-primary w-full max-w-lg">
-	<i class="fa-solid fa-images w-5 h-5"></i>
+	<i class="fa-sharp fa-solid fa-images w-5 h-5"></i>
 	Bilderliste
 </a>

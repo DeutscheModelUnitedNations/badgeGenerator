@@ -20,7 +20,7 @@
 		"lint": "prettier --check ."
 	},
 	"devDependencies": {
-		"@deutschemodelunitednations/corporate-identity": "^1.1.10",
+		"@deutschemodelunitednations/corporate-identity": "^2.1.0",
 		"@sveltejs/adapter-node": "^5.5.1",
 		"@sveltejs/kit": "^2.50.0",
 		"@sveltejs/vite-plugin-svelte": "^5.1.1",

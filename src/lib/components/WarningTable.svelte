@@ -9,7 +9,7 @@
 	let { errors }: Props = $props();
 </script>
 
-<div class="w-full overflow-auto rounded-lg bg-base-100 p-4 shadow-sm">
+<div class="w-full overflow-auto bg-base-100 p-4">
 	<table class="table overflow-auto">
 		<thead>
 			<tr>

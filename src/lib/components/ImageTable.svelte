@@ -40,7 +40,7 @@
 
 {#if images.length === 0}
 	<div class="text-center py-12 text-base-content/60">
-		<p class="text-lg font-medium">Keine Bilder gefunden</p>
+		<p class="text-lg font-bold">Keine Bilder gefunden</p>
 	</div>
 {:else}
 	<div class="overflow-x-auto">
@@ -60,7 +60,7 @@
 					<tr class="hover">
 						<td>
 							<button
-								class="w-16 h-12 overflow-hidden rounded cursor-pointer"
+								class="w-16 h-12 overflow-hidden cursor-pointer"
 								onclick={() => onPreview?.(image)}
 							>
 								<img
@@ -72,7 +72,7 @@
 							</button>
 						</td>
 						<td>
-							<span class="font-medium truncate max-w-xs block" title={image.title}>{image.title}</span>
+							<span class="font-bold truncate max-w-xs block" title={image.title}>{image.title}</span>
 						</td>
 						<td class="hidden sm:table-cell">
 							<span class="badge badge-ghost badge-sm uppercase">{image.extension}</span>
@@ -90,28 +90,28 @@
 									onclick={() => onCopy?.(image.title)}
 									title="Titel kopieren"
 								>
-									<i class="fa-solid fa-copy w-4 h-4"></i>
+									<i class="fa-sharp fa-solid fa-copy w-4 h-4"></i>
 								</button>
 								<button
 									class="btn btn-ghost btn-xs"
 									onclick={() => handleDownload(image)}
 									title="Herunterladen"
 								>
-									<i class="fa-solid fa-download w-4 h-4"></i>
+									<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
 								</button>
 								<button
 									class="btn btn-ghost btn-xs"
 									onclick={() => onRename?.(image)}
 									title="Umbenennen"
 								>
-									<i class="fa-solid fa-pen w-4 h-4"></i>
+									<i class="fa-sharp fa-solid fa-pen w-4 h-4"></i>
 								</button>
 								<button
 									class="btn btn-ghost btn-xs text-error"
 									onclick={() => onDelete?.(image)}
 									title="Löschen"
 								>
-									<i class="fa-solid fa-trash w-4 h-4"></i>
+									<i class="fa-sharp fa-solid fa-trash w-4 h-4"></i>
 								</button>
 							</div>
 						</td>

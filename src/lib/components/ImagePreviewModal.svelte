@@ -80,14 +80,14 @@
 {#if image}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-neutral/80 p-4"
 		onclick={handleBackdropClick}
 		onkeydown={handleKeydown}
 		role="dialog"
 		aria-modal="true"
 		tabindex="-1"
 	>
-		<div class="relative max-w-5xl w-full max-h-[90vh] flex flex-col md:flex-row bg-base-100 rounded-lg overflow-hidden">
+		<div class="relative max-w-5xl w-full max-h-[90vh] flex flex-col md:flex-row bg-base-100 overflow-hidden">
 			{#if isEditing}
 				<!-- Edit mode -->
 				<ImageEditor
@@ -111,47 +111,47 @@
 				<!-- Info sidebar -->
 				<div class="w-full md:w-72 p-4 border-t md:border-t-0 md:border-l border-base-300">
 					<div class="flex justify-between items-start mb-4">
-						<h3 class="text-lg font-semibold break-all pr-2">{image.title}</h3>
-						<button class="btn btn-ghost btn-sm btn-circle" onclick={onClose} aria-label="Close">
-							<i class="fa-solid fa-xmark w-5 h-5"></i>
+						<h3 class="text-lg font-bold break-all pr-2">{image.title}</h3>
+						<button class="btn btn-ghost btn-sm btn-square" onclick={onClose} aria-label="Close">
+							<i class="fa-sharp fa-solid fa-xmark w-5 h-5"></i>
 						</button>
 					</div>
 
 					<div class="space-y-3 text-sm">
 						<div>
 							<p class="text-base-content/60">Dateiformat</p>
-							<p class="font-medium uppercase">{image.extension}</p>
+							<p class="font-bold uppercase">{image.extension}</p>
 						</div>
 
 						{#if image.width && image.height}
 							<div>
 								<p class="text-base-content/60">Abmessungen</p>
-								<p class="font-medium">{image.width} x {image.height} px</p>
+								<p class="font-bold">{image.width} x {image.height} px</p>
 							</div>
 						{/if}
 
 						{#if image.fileSize}
 							<div>
 								<p class="text-base-content/60">Dateigröße</p>
-								<p class="font-medium">{formatFileSize(image.fileSize)}</p>
+								<p class="font-bold">{formatFileSize(image.fileSize)}</p>
 							</div>
 						{/if}
 
 						{#if image.createdAt}
 							<div>
 								<p class="text-base-content/60">Hochgeladen am</p>
-								<p class="font-medium">{formatDate(image.createdAt)}</p>
+								<p class="font-bold">{formatDate(image.createdAt)}</p>
 							</div>
 						{/if}
 					</div>
 
 					<div class="mt-6 space-y-2">
 						<button class="btn btn-outline btn-block" onclick={() => (isEditing = true)}>
-							<i class="fa-solid fa-pen-to-square w-4 h-4"></i>
+							<i class="fa-sharp fa-solid fa-pen-to-square w-4 h-4"></i>
 							Bearbeiten
 						</button>
 						<a href="{image.url}?v={image.fileSize}" download="{image.title}.{image.extension}" class="btn btn-primary btn-block">
-							<i class="fa-solid fa-download w-4 h-4"></i>
+							<i class="fa-sharp fa-solid fa-download w-4 h-4"></i>
 							Herunterladen
 						</a>
 					</div>

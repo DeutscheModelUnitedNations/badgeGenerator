@@ -1,57 +1,15 @@
 import type { RequestHandler } from './$types';
-
-interface Session {
-	token: string;
-	data: string;
-	createdAt: number;
-	expiresAt: number;
-}
+import { findSession } from '$lib/server/sessions';
+import { jsonResponse } from '$lib/server/responses';
 
 export const GET: RequestHandler = async ({ params, locals }) => {
-	const db = locals.db;
-	const { token } = params;
-
 	try {
-		const session = await new Promise<Session | undefined>((resolve, reject) => {
-			db.get<Session>(
-				'SELECT token, data, createdAt, expiresAt FROM sessions WHERE token = ?',
-				[token],
-				(err: Error | null, row: Session | undefined) => {
-					if (err) reject(err);
-					else resolve(row);
-				}
-			);
-		});
-
-		if (!session) {
-			return new Response(JSON.stringify({ error: 'Session not found' }), {
-				status: 404,
-				headers: { 'Content-Type': 'application/json' }
-			});
-		}
-
-		// Check if session has expired
-		if (session.expiresAt < Date.now()) {
-			// Clean up expired session
-			db.run('DELETE FROM sessions WHERE token = ?', [token]);
-
-			return new Response(JSON.stringify({ error: 'Session expired' }), {
-				status: 410,
-				headers: { 'Content-Type': 'application/json' }
-			});
-		}
-
-		const data = JSON.parse(session.data);
-
-		return new Response(JSON.stringify(data), {
-			status: 200,
-			headers: { 'Content-Type': 'application/json' }
-		});
+		const session = await findSession(locals.db, params.token);
+		if (session.status === 'not_found') return jsonResponse({ error: 'Session not found' }, 404);
+		if (session.status === 'expired') return jsonResponse({ error: 'Session expired' }, 410);
+		return jsonResponse(session.data, 200);
 	} catch (err) {
 		console.error('Failed to resolve session:', err);
-		return new Response(JSON.stringify({ error: 'Failed to resolve session' }), {
-			status: 500,
-			headers: { 'Content-Type': 'application/json' }
-		});
+		return jsonResponse({ error: 'Failed to resolve session' }, 500);
 	}
 };

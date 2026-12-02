@@ -24,16 +24,18 @@ This is a **MUN badge and placard PDF generator** built with SvelteKit 2 + Svelt
 
 ### Data Flow
 
+The page (`src/routes/+page.svelte`) is a four-step wizard whose state lives in `WizardState` (`src/lib/stores/wizard.svelte.ts`); the steps are in `src/lib/components/wizard/`:
+
 ```
-Input (CSV/XLSX)
-    → Start.svelte (data upload)
-    → Zod validation (tableSchema.ts)
-    → Preview.svelte (select PDF type + brand)
-    → PDFPreviewer.svelte (orchestrates generation)
-    → pdfWorkerClient.ts → pdf.worker.ts (Web Worker)
-    → generatePDF.ts → PDF Generator module
-    → Download
+Daten:          DataStep — file drop / paste / single entry / example
+                  → spreadsheet.ts (RawSheet) → columnMapping.ts (guess + ColumnMapper, remembered in localStorage)
+Prüfen:         ReviewStep — editable table, rowValidation.ts issues per cell, row selection
+Gestalten:      DesignStep — products (multi-select), brand, print options, LivePreview (pdf.js canvas)
+Herunterladen:  DownloadStep — one pdfWorkerClient.ts → pdf.worker.ts run per product
+                  → generatePDF.ts → generator (+ imposition.ts for the A4 sheet layout) → PDF / ZIP
 ```
+
+The dataset is kept in sessionStorage (`sessionStore.ts`), the design settings in localStorage (`designSettings.ts`). Generation warnings carry the row position in `path[0]`; `generationJob.ts` maps it back to the dataset row so the user can jump there.
 
 ### Key Modules
 
@@ -47,8 +49,9 @@ Input (CSV/XLSX)
 - **`src/lib/horizontalBadgeGeneration.ts`** - 241 x 155.91mm pin badge
 - **`src/lib/pdfPageGenerator.ts`** / **`src/lib/badgeGenerator.ts`** - Shared base classes (`RowPageGenerator`, `TextPageGenerator`, `BadgeGenerator`) and `generateRowPages()` that every generator extends
 - **`src/lib/server/`** - Server-only helpers: promisified sqlite (`db.ts`), sessions, image queries/rendering, CORS handle
-- **`src/lib/ui/`** - Plain TS logic used by the Svelte components (country search, single-entry form, spreadsheet parsing, image API)
-- **`src/lib/stores/`** - Svelte 5 stores for progress tracking and validation warnings
+- **`src/lib/ui/`** - Plain TS logic used by the Svelte components (spreadsheet parsing, column mapping, row validation, dataset helpers, products/print hints, ZIP writer, pdf.js preview rendering, country search, single-entry form, image API)
+- **`src/lib/stores/wizard.svelte.ts`** - `WizardState`: step, dataset rows, derived validation, design settings, placard template
+- **`src/lib/imposition.ts`** - Places equally sized pages on A4 sheets with cut marks (embeds pages in the same document, so images are not duplicated)
 
 ### PDF Generator Pattern
 
@@ -85,10 +88,12 @@ MUN-SH, MUNBW, DMUN, UN - logos come from the asset CDN (`PUBLIC_CDN_URL`, defau
 When adding, changing, or removing a data field (like `id`, `pronouns`, etc.), update these locations:
 
 1. **`src/lib/tableSchema.ts`** - Zod schema defining field validation
-2. **`src/routes/Start.svelte`** - Single entry form fields and state variables
-3. **`src/routes/+page.svelte`** - URL search params parsing (if field should be URL-prefillable)
-4. **`README.md`** - URL parameters documentation table
-5. **PDF generators** (if field affects PDF output):
+2. **`src/lib/ui/fields.ts`** - Field label and header aliases for the column mapping; **`src/lib/ui/rowValidation.ts`** for review-step checks
+3. **`src/lib/components/wizard/ReviewRow.svelte`** - Column in the review table
+4. **`src/lib/components/SingleEntryFormFields.svelte`** / **`src/lib/ui/singleEntry.ts`** - Single entry form (also used to add/edit rows)
+5. **`src/routes/+page.svelte`** - Session data prefill (if field should be prefillable via link)
+6. **`README.md`** - Input data documentation table
+7. **PDF generators** (if field affects PDF output):
    - `src/lib/placardGeneration.ts`
    - `src/lib/verticalBadgeGeneration.ts`
    - `src/lib/horizontalBadgeGeneration.ts`
@@ -100,4 +105,4 @@ When adding, changing, or removing a data field (like `id`, `pronouns`, etc.), u
 - PDFs use the Hausschrift Outfit (`static/fonts/Outfit-*.ttf`); `loadCustomFonts()` falls back to Inter per page when text needs glyphs Outfit lacks (e.g. Cyrillic)
 - Country flags from flag-icons library in `static/flags/`
 - Custom images stored as base64 in SQLite (`db.sqlite`)
-- Large-dataset notice shown at 300+ rows
+- Large-dataset notice shown at 300+ rows (download step)

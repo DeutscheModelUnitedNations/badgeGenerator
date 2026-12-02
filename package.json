@@ -59,8 +59,8 @@
 		"@tailwindcss/typography": "^0.5.19",
 		"daisyui": "^5.5.14",
 		"pdf-lib": "^1.17.1",
+		"pdfjs-dist": "4.10.38",
 		"sqlite3": "^5.1.7",
-		"svelte-persisted-state": "^1.2.0",
 		"world-countries": "^5.1.0",
 		"xlsx": "^0.18.5",
 		"zod": "^3.25.76"

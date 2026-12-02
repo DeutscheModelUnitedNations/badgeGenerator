@@ -31,10 +31,9 @@
 	}
 </script>
 
-<div class="w-full max-w-5xl mt-4 bg-base-200 p-6">
-	<h3 class="dmun-h3 mb-2">Vorlage (optional)</h3>
+<div class="w-full bg-base-200 p-6">
 	<p class="text-sm text-base-content/70 mb-3">
-		Lade eine PDF-Vorlage hoch, die als Hintergrund oder Rückseite verwendet wird.
+		Optional: Eine PDF-Vorlage als Hintergrund oder Rückseite der Länderschilder.
 	</p>
 
 	<div class="flex flex-col gap-3">

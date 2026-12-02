@@ -13,7 +13,7 @@
 </script>
 
 <!-- Template generator -->
-<div class="w-full max-w-lg bg-base-200 p-6">
+<div class="w-full bg-base-200 p-6">
 	<h3 class="dmun-h3 mb-2">Leere Vorlage erstellen</h3>
 	<p class="text-sm text-base-content/70 mb-3">Wähle die Spalten für deine Vorlage:</p>
 

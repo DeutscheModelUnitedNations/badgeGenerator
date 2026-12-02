@@ -3,6 +3,7 @@ import {
 	applySingleEntryParams,
 	buildSingleEntry,
 	canSubmitSingleEntry,
+	singleEntryFormFromRow,
 	emptySingleEntryForm,
 	type SingleEntryForm
 } from './singleEntry';
@@ -149,5 +150,12 @@ describe('applySingleEntryParams', () => {
 		expect(
 			applySingleEntryParams(empty, { countryAlpha2Code: 'xx', countryName: 'X' })
 		).toMatchObject({ countryAlpha2Code: 'XX', countryName: '', countryNameOverride: 'X' });
+	});
+});
+
+describe('singleEntryFormFromRow', () => {
+	it('opens an existing row in the form', () => {
+		const row = { name: 'Max', countryAlpha2Code: 'FR', pronouns: 'er', mediaConsentStatus: 'NOT_ALLOWED' as const };
+		expect(buildSingleEntry(singleEntryFormFromRow(row))).toMatchObject({ ...row, countryName: 'Frankreich' });
 	});
 });

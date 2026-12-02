@@ -6,6 +6,7 @@ import { generatePlacardPDF } from './placardGeneration';
 import { generateVerticalBadgePDF } from './verticalBadgeGeneration';
 import { generateHorizontalBadgePDF } from './horizontalBadgeGeneration';
 import { generateFlagPDF } from './flagGeneration';
+import { imposeOnA4 } from './imposition';
 
 export interface GeneratePDFParams {
 	fileData: TableSchema;
@@ -14,6 +15,8 @@ export interface GeneratePDFParams {
 	showTrimBorder?: boolean;
 	placardTemplate?: PlacardTemplateOptions;
 	countryNameLanguage?: CountryNameLanguage;
+	/** 'a4' arranges badges and flags on A4 sheets with cut marks (placards stay A4 pages) */
+	sheetLayout?: 'single' | 'a4';
 }
 
 /**
@@ -27,9 +30,28 @@ export async function generatePDF(
 		type,
 		showTrimBorder = false,
 		placardTemplate,
-		countryNameLanguage = 'deu'
+		countryNameLanguage = 'deu',
+		sheetLayout = 'single'
 	}: GeneratePDFParams,
 	reporter: GenerationReporter = noopReporter
+): Promise<Uint8Array> {
+	const bytes = await generatePages(
+		{ fileData, brand, type, showTrimBorder, placardTemplate, countryNameLanguage },
+		reporter
+	);
+	return sheetLayout === 'a4' && type !== 'PLACARD' ? imposeOnA4(bytes) : bytes;
+}
+
+async function generatePages(
+	{
+		fileData,
+		brand,
+		type,
+		showTrimBorder = false,
+		placardTemplate,
+		countryNameLanguage = 'deu'
+	}: GeneratePDFParams,
+	reporter: GenerationReporter
 ): Promise<Uint8Array> {
 	// Resolve missing countryName and name fields before generation
 	const resolvedData = resolveTableData(fileData, countryNameLanguage);

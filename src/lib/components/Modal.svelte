@@ -1,5 +1,10 @@
+<script lang="ts" module>
+	/** Open modals, innermost last: Escape only closes the innermost one. */
+	const openModals: symbol[] = [];
+</script>
+
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onDestroy, type Snippet } from 'svelte';
 
 	interface Props {
 		onClose: () => void;
@@ -10,8 +15,12 @@
 
 	let { onClose, panelClass, children }: Props = $props();
 
+	const id = Symbol('modal');
+	openModals.push(id);
+	onDestroy(() => openModals.splice(openModals.indexOf(id), 1));
+
 	function handleKeydown(e: KeyboardEvent) {
-		if (e.key === 'Escape') onClose();
+		if (e.key === 'Escape' && openModals.at(-1) === id) onClose();
 	}
 
 	function handleBackdropClick(e: MouseEvent) {

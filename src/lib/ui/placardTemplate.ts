@@ -57,14 +57,3 @@ export function placardTemplateOptions(
 	if (type !== 'PLACARD' || !bytes || isTemplateModeInvalid(mode, pageCount)) return undefined;
 	return { templateBytes: bytes, mode };
 }
-
-const DOWNLOAD_FILENAMES: Record<PDFType, string> = {
-	PLACARD: 'placards.pdf',
-	VERTICAL_BADGE: 'vertical-badges.pdf',
-	HORIZONTAL_BADGE: 'horizontal-badges.pdf',
-	FLAG: 'flag-pages.pdf'
-};
-
-export function downloadFilename(type: PDFType): string {
-	return DOWNLOAD_FILENAMES[type];
-}

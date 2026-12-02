@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import {
-	downloadFilename,
-	emptyTemplateState,
-	loadTemplate,
-	placardTemplateOptions
-} from './placardTemplate';
+import { emptyTemplateState, loadTemplate, placardTemplateOptions } from './placardTemplate';
 
 async function pdfFile(pages: number, name = 'vorlage.pdf') {
 	const doc = await PDFDocument.create();
@@ -56,11 +51,4 @@ describe('placardTemplateOptions', () => {
 			mode: 'both'
 		});
 	});
-});
-
-it('downloadFilename names the file after the PDF type', () => {
-	expect(downloadFilename('PLACARD')).toBe('placards.pdf');
-	expect(downloadFilename('VERTICAL_BADGE')).toBe('vertical-badges.pdf');
-	expect(downloadFilename('HORIZONTAL_BADGE')).toBe('horizontal-badges.pdf');
-	expect(downloadFilename('FLAG')).toBe('flag-pages.pdf');
 });

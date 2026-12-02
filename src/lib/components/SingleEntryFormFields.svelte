@@ -5,6 +5,7 @@
 		type SingleEntryForm
 	} from '$lib/ui/singleEntry';
 	import type { TableRow } from '$lib/tableSchema';
+	import { MEDIA_CONSENT_OPTIONS } from '$lib/ui/fields';
 	import CountryField from './CountryField.svelte';
 	import CountrySelectModal from './CountrySelectModal.svelte';
 	import ImageSelectModal from './ImageSelectModal.svelte';
@@ -13,19 +14,14 @@
 	interface Props {
 		form: SingleEntryForm;
 		onSubmit: (entry: TableRow) => void;
+		submitLabel?: string;
 	}
 
-	let { form = $bindable(), onSubmit }: Props = $props();
+	let { form = $bindable(), onSubmit, submitLabel = 'Schild erstellen' }: Props = $props();
 
 	let showImageModal = $state(false);
 	let showCountryModal = $state(false);
 
-	const mediaConsentOptions = [
-		{ value: 'NOT_SET', label: 'Nicht festgelegt' },
-		{ value: 'ALLOWED_ALL', label: 'Vollständig erlaubt' },
-		{ value: 'PARTIALLY_ALLOWED', label: 'Teilweise erlaubt' },
-		{ value: 'NOT_ALLOWED', label: 'Nicht erlaubt' }
-	];
 
 	function handleSubmit(e: Event) {
 		e.preventDefault();
@@ -65,7 +61,7 @@
 	<fieldset class="fieldset w-full">
 		<legend class="fieldset-legend">Medienfreigabe</legend>
 		<select class="select w-full" bind:value={form.mediaConsentStatus}>
-			{#each mediaConsentOptions as option (option.value)}
+			{#each MEDIA_CONSENT_OPTIONS as option (option.value)}
 				<option value={option.value}>{option.label}</option>
 			{/each}
 		</select>
@@ -73,8 +69,8 @@
 
 	<!-- Submit button -->
 	<button type="submit" class="btn btn-primary w-full" disabled={!canSubmitSingleEntry(form)}>
-		Schild erstellen
-		<i class="ph-duotone ph-arrow-right w-4 h-4"></i>
+		{submitLabel}
+		<i class="ph-duotone ph-check w-4 h-4"></i>
 	</button>
 </form>
 

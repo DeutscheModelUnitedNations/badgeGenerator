@@ -1,13 +1,9 @@
 import type { TableRow } from '$lib/tableSchema';
 import { countryDisplayName } from './countries';
 
-const MEDIA_CONSENT_VALUES = [
-	'NOT_SET',
-	'NOT_ALLOWED',
-	'PARTIALLY_ALLOWED',
-	'ALLOWED_ALL'
-] as const;
-type MediaConsentStatus = (typeof MEDIA_CONSENT_VALUES)[number];
+import { MEDIA_CONSENT_OPTIONS, type MediaConsentStatus } from './fields';
+
+const MEDIA_CONSENT_VALUES = MEDIA_CONSENT_OPTIONS.map((o) => o.value);
 
 /** 'country' picks a flag by country code, 'image' uses an image from the image list. */
 export type CountryInputMode = 'country' | 'image';
@@ -28,7 +24,7 @@ export interface SingleEntryForm {
 }
 
 /** Prefill values for the form (from a session link). */
-export interface SingleEntryParams {
+interface SingleEntryParams {
 	name?: string;
 	countryName?: string;
 	countryAlpha2Code?: string;
@@ -122,4 +118,9 @@ export function applySingleEntryParams(
 		...countryFieldsFromParams(params),
 		...(mediaConsentStatus ? { mediaConsentStatus } : {})
 	};
+}
+
+/** Form state for editing an existing row. */
+export function singleEntryFormFromRow(row: TableRow): SingleEntryForm {
+	return applySingleEntryParams(emptySingleEntryForm(), row);
 }

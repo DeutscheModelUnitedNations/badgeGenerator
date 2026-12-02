@@ -2,6 +2,7 @@
 	import '../app.css';
 	import '@phosphor-icons/web/duotone';
 	import '@phosphor-icons/web/fill';
+	import { page } from '$app/state';
 	import Footer from '$lib/components/Footer.svelte';
 	import { CDN_ASSETS, cdnUrl } from '$lib/cdn';
 	let { children } = $props();
@@ -24,9 +25,21 @@
 				class="h-24 w-auto"
 			/>
 		</a>
-		<div class="flex flex-col gap-2 sm:items-end sm:pr-40">
+		<div class="flex flex-col gap-3 sm:items-end sm:pr-40">
 			<span class="dmun-stripe"></span>
 			<p class="text-sm font-bold tracking-wider uppercase">Schildgenerator</p>
+			<nav class="flex gap-1" aria-label="Hauptnavigation">
+				<a href="/" class="btn btn-ghost btn-sm border-0 border-b-2 text-white hover:bg-white/10 {page.url.pathname === '/' ? 'border-accent' : 'border-transparent'}"
+					aria-current={page.url.pathname === '/' ? 'page' : undefined}>
+					<i class="ph-duotone ph-identification-card"></i>
+					Generator
+				</a>
+				<a href="/img" class="btn btn-ghost btn-sm border-0 border-b-2 text-white hover:bg-white/10 {page.url.pathname.startsWith('/img') ? 'border-accent' : 'border-transparent'}"
+					aria-current={page.url.pathname.startsWith('/img') ? 'page' : undefined}>
+					<i class="ph-duotone ph-images"></i>
+					Bilderliste
+				</a>
+			</nav>
 		</div>
 	</div>
 </header>

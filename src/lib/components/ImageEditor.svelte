@@ -126,30 +126,33 @@
 
 <svelte:window onmousemove={handleMouseMove} onmouseup={handleMouseUp} onkeydown={handleKeydown} />
 
-<div class="flex flex-col md:flex-row h-full">
+<div class="flex h-full flex-col md:flex-row">
 	<!-- Preview container with 4:3 aspect ratio -->
-	<div class="flex-1 flex items-center justify-center bg-base-200 p-4 min-h-[300px]">
+	<div class="bg-base-200 flex min-h-[300px] flex-1 items-center justify-center p-4">
 		<div
 			bind:this={previewContainer}
 			class="relative w-full max-w-lg overflow-hidden"
 			style="aspect-ratio: 4/3; background-color: {backgroundColor};"
 		>
 			<!-- 4:3 guide overlay -->
-			<div class="absolute inset-0 pointer-events-none border-2 border-dashed border-white/30 z-10"></div>
+			<div
+				class="pointer-events-none absolute inset-0 z-10 border-2 border-dashed border-white/30"
+			></div>
 
 			<!-- Draggable image -->
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 			<img
 				src={imageUrl}
 				alt={image.title}
-				class="w-full h-full {canPan ? 'cursor-move' : ''}"
-				style="object-fit: {previewStyle().objectFit}; object-position: {previewStyle().objectPosition}; transform: {previewStyle().transform};"
+				class="h-full w-full {canPan ? 'cursor-move' : ''}"
+				style="object-fit: {previewStyle().objectFit}; object-position: {previewStyle()
+					.objectPosition}; transform: {previewStyle().transform};"
 				onmousedown={handleMouseDown}
 				draggable="false"
 			/>
 
 			{#if canPan}
-				<div class="absolute bottom-2 left-2 text-xs text-white/70 bg-black/50 px-2 py-1 z-20">
+				<div class="absolute bottom-2 left-2 z-20 bg-black/50 px-2 py-1 text-xs text-white/70">
 					Zum Verschieben ziehen
 				</div>
 			{/if}

@@ -33,7 +33,14 @@ describe('guessMapping', () => {
 
 	it('recognises German and loosely named columns', () => {
 		expect(
-			guessMapping(['Vorname Nachname', 'Gremium', 'Land', 'Länder-Code', 'Fotoerlaubnis', 'E-Mail'])
+			guessMapping([
+				'Vorname Nachname',
+				'Gremium',
+				'Land',
+				'Länder-Code',
+				'Fotoerlaubnis',
+				'E-Mail'
+			])
 		).toEqual({
 			'Vorname Nachname': 'name',
 			Gremium: 'committee',
@@ -59,7 +66,10 @@ describe('guessMapping', () => {
 	});
 
 	it('assigns each field only once, preferring exact matches', () => {
-		expect(guessMapping(['Name der Schule', 'Name'])).toEqual({ 'Name der Schule': '', Name: 'name' });
+		expect(guessMapping(['Name der Schule', 'Name'])).toEqual({
+			'Name der Schule': '',
+			Name: 'name'
+		});
 		expect(isExactMapping(['Name'], { Name: 'name' })).toBe(false);
 		expect(isExactMapping([], {})).toBe(false);
 	});
@@ -71,15 +81,32 @@ describe('applyMapping', () => {
 			{
 				headers: ['Vorname', 'Nachname', 'Land', 'Medien', 'Notiz'],
 				rows: [
-					{ Vorname: ' Max ', Nachname: 'Muster', Land: 'Frankreich', Medien: 'teilweise erlaubt', Notiz: 'x' },
+					{
+						Vorname: ' Max ',
+						Nachname: 'Muster',
+						Land: 'Frankreich',
+						Medien: 'teilweise erlaubt',
+						Notiz: 'x'
+					},
 					{ Vorname: '', Nachname: 'Solo', Land: 'de', Medien: 'allowed all', Notiz: '' },
 					{ Vorname: 'A', Nachname: '', Land: 'Atlantis', Medien: 'vielleicht', Notiz: '' }
 				]
 			},
-			{ Vorname: 'firstName', Nachname: 'lastName', Land: 'countryName', Medien: 'mediaConsentStatus', Notiz: '' }
+			{
+				Vorname: 'firstName',
+				Nachname: 'lastName',
+				Land: 'countryName',
+				Medien: 'mediaConsentStatus',
+				Notiz: ''
+			}
 		);
 		expect(rows).toEqual([
-			{ name: 'Max Muster', countryName: 'Frankreich', countryAlpha2Code: 'FR', mediaConsentStatus: 'PARTIALLY_ALLOWED' },
+			{
+				name: 'Max Muster',
+				countryName: 'Frankreich',
+				countryAlpha2Code: 'FR',
+				mediaConsentStatus: 'PARTIALLY_ALLOWED'
+			},
 			{ name: 'Solo', countryAlpha2Code: 'DE', mediaConsentStatus: 'ALLOWED_ALL' },
 			{ name: 'A', countryName: 'Atlantis', mediaConsentStatus: 'vielleicht' }
 		]);
@@ -88,10 +115,19 @@ describe('applyMapping', () => {
 	it('keeps a full name and an existing code or image', () => {
 		const sheet = {
 			headers: ['n', 'v', 'c', 'l', 'i'],
-			rows: [{ n: 'Full', v: 'First', c: 'fr', l: 'Spanien', i: '' }, { n: 'B', v: '', c: '', l: 'Presse', i: 'logo' }]
+			rows: [
+				{ n: 'Full', v: 'First', c: 'fr', l: 'Spanien', i: '' },
+				{ n: 'B', v: '', c: '', l: 'Presse', i: 'logo' }
+			]
 		};
 		expect(
-			applyMapping(sheet, { n: 'name', v: 'firstName', c: 'countryAlpha2Code', l: 'countryName', i: 'alternativeImage' })
+			applyMapping(sheet, {
+				n: 'name',
+				v: 'firstName',
+				c: 'countryAlpha2Code',
+				l: 'countryName',
+				i: 'alternativeImage'
+			})
 		).toEqual([
 			{ name: 'Full', countryAlpha2Code: 'FR', countryName: 'Spanien' },
 			{ name: 'B', countryName: 'Presse', alternativeImage: 'logo' }
@@ -155,9 +191,17 @@ describe('stored mappings', () => {
 describe('mappingHints', () => {
 	it('warns about missing names and countries', async () => {
 		const { mappingHints } = await import('./columnMapping');
-		const all = ['name', 'committee', 'countryAlpha2Code', 'alternativeImage', 'countryName'] as const;
+		const all = [
+			'name',
+			'committee',
+			'countryAlpha2Code',
+			'alternativeImage',
+			'countryName'
+		] as const;
 		expect(mappingHints([...all]).map((h) => h.level)).toEqual(['warning', 'warning']);
-		expect(mappingHints(['countryAlpha2Code', 'alternativeImage']).map((h) => h.level)).toEqual(['info']);
+		expect(mappingHints(['countryAlpha2Code', 'alternativeImage']).map((h) => h.level)).toEqual([
+			'info'
+		]);
 		expect(mappingHints([])).toEqual([]);
 	});
 });

@@ -16,11 +16,13 @@ beforeEach(() => {
 	renderFirstPage.mockReset().mockResolvedValue(undefined);
 });
 
-function setup(rows: Parameters<WizardState['load']>[0] = [
-	{ name: 'Max', countryAlpha2Code: 'DE' },
-	{ name: 'Maximiliane Mustermann-Beispiel', countryName: 'Frankreich', countryAlpha2Code: 'FR' },
-	{ name: 'Al', countryAlpha2Code: 'IS' }
-]) {
+function setup(
+	rows: Parameters<WizardState['load']>[0] = [
+		{ name: 'Max', countryAlpha2Code: 'DE' },
+		{ name: 'Maximiliane Mustermann-Beispiel', countryName: 'Frankreich', countryAlpha2Code: 'FR' },
+		{ name: 'Al', countryAlpha2Code: 'IS' }
+	]
+) {
 	const wizard = new WizardState();
 	wizard.load(rows, 'x');
 	wizard.goTo('design');
@@ -49,7 +51,9 @@ describe('DesignStep', () => {
 
 		await fireEvent.click(screen.getByRole('checkbox', { name: /Schnittrand anzeigen/ }));
 		expect(wizard.design.showTrimBorder).toBe(true);
-		await fireEvent.change(screen.getByLabelText('Sprache der Ländernamen'), { target: { value: 'eng' } });
+		await fireEvent.change(screen.getByLabelText('Sprache der Ländernamen'), {
+			target: { value: 'eng' }
+		});
 		expect(wizard.design.countryNameLanguage).toBe('eng');
 		expect(screen.getByText(/Flagge: 10 pro Blatt/)).toBeInTheDocument();
 	});
@@ -73,7 +77,10 @@ describe('DesignStep', () => {
 		await fireEvent.click(screen.getByRole('checkbox', { name: /Namensschild quer/ }));
 		await fireEvent.click(screen.getByRole('tab', { name: 'Namensschild quer' }));
 		await waitFor(() =>
-			expect(generatePDFInWorker.mock.lastCall![0]).toMatchObject({ type: 'HORIZONTAL_BADGE', sheetLayout: 'single' })
+			expect(generatePDFInWorker.mock.lastCall![0]).toMatchObject({
+				type: 'HORIZONTAL_BADGE',
+				sheetLayout: 'single'
+			})
 		);
 		await fireEvent.click(screen.getByRole('radio', { name: /United Nations/ }));
 		await waitFor(() => expect(generatePDFInWorker.mock.lastCall![0].brand).toBe('UN'));
@@ -88,12 +95,16 @@ describe('DesignStep', () => {
 		const doc = await PDFDocument.create();
 		doc.addPage();
 		doc.addPage();
-		const file = new File([(await doc.save()) as BlobPart], 'vorlage.pdf', { type: 'application/pdf' });
+		const file = new File([(await doc.save()) as BlobPart], 'vorlage.pdf', {
+			type: 'application/pdf'
+		});
 		const wizard = setup();
 		const input = document.querySelector('input[accept="application/pdf"]') as HTMLInputElement;
 		Object.defineProperty(input, 'files', { value: [file], configurable: true });
 		await fireEvent.change(input);
-		expect(await screen.findByText(/Vorlage geladen: vorlage.pdf \(2 Seiten\)/)).toBeInTheDocument();
+		expect(
+			await screen.findByText(/Vorlage geladen: vorlage.pdf \(2 Seiten\)/)
+		).toBeInTheDocument();
 		await fireEvent.click(screen.getByRole('tab', { name: 'Beides' }));
 		expect(wizard.template.mode).toBe('both');
 		await waitFor(() =>

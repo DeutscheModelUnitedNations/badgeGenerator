@@ -15,15 +15,15 @@
 
 <Modal {onClose} panelClass="bg-base-100 max-w-2xl w-full max-h-[80vh] flex flex-col">
 	<!-- Header -->
-	<div class="p-4 border-b border-base-300 flex justify-between items-center">
+	<div class="border-base-300 flex items-center justify-between border-b p-4">
 		<h3 class="text-lg font-bold">{title}</h3>
 		<button class="btn btn-ghost btn-sm btn-square" onclick={onClose} aria-label="Schließen">
-			<i class="ph-duotone ph-x w-5 h-5"></i>
+			<i class="ph-duotone ph-x h-5 w-5"></i>
 		</button>
 	</div>
 
 	<!-- Search input -->
-	<div class="p-4 border-b border-base-300">
+	<div class="border-base-300 border-b p-4">
 		<input type="text" class="input input-bordered w-full" {placeholder} bind:value={query} />
 	</div>
 

@@ -94,7 +94,7 @@
 	<div
 		role="button"
 		tabindex="0"
-		class="border-2 border-dashed p-8 text-center transition-all cursor-pointer
+		class="cursor-pointer border-2 border-dashed p-8 text-center transition-all
 			{isDragging ? 'border-primary bg-primary/10' : 'border-base-300 hover:border-primary/50'}"
 		ondragenter={handleDragEnter}
 		ondragleave={handleDragLeave}
@@ -114,9 +114,9 @@
 
 		{#if isUploading}
 			<div class="space-y-2">
-				{#each uploadProgress as item}
+				{#each uploadProgress as item, i (i)}
 					<div class="flex items-center gap-3">
-						<span class="text-sm truncate max-w-48">{item.name}</span>
+						<span class="max-w-48 truncate text-sm">{item.name}</span>
 						{#if item.progress === -1}
 							<span class="badge badge-error badge-sm">Fehler</span>
 						{:else if item.progress === 100}
@@ -130,11 +130,11 @@
 			</div>
 		{:else}
 			<div class="flex flex-col items-center gap-2">
-				<i class="ph-duotone ph-cloud-arrow-up text-5xl text-base-content/50"></i>
+				<i class="ph-duotone ph-cloud-arrow-up text-base-content/50 text-5xl"></i>
 				<p class="font-bold">
 					{isDragging ? 'Dateien hier ablegen' : 'Bilder hierher ziehen oder klicken'}
 				</p>
-				<p class="text-sm text-base-content/60">PNG, JPG, JPEG, SVG (max. 10MB)</p>
+				<p class="text-base-content/60 text-sm">PNG, JPG, JPEG, SVG (max. 10MB)</p>
 			</div>
 		{/if}
 	</div>

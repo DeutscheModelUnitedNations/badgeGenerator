@@ -11,7 +11,7 @@
 </script>
 
 {#if images.length === 0}
-	<div class="text-center py-12 text-base-content/60">
+	<div class="text-base-content/60 py-12 text-center">
 		<p class="text-lg font-bold">Keine Bilder gefunden</p>
 	</div>
 {:else}

@@ -106,7 +106,9 @@
 
 <StepHeader
 	title="Herunterladen"
-	subtitle={running ? 'Die PDFs werden im Hintergrund erstellt – die Seite bleibt bedienbar.' : `${finished.length} von ${jobs.length} PDFs fertig.`}
+	subtitle={running
+		? 'Die PDFs werden im Hintergrund erstellt – die Seite bleibt bedienbar.'
+		: `${finished.length} von ${jobs.length} PDFs fertig.`}
 >
 	{#snippet actions()}
 		{#if running}
@@ -132,7 +134,10 @@
 {#if running && wizard.selectedRows.length >= LARGE_DATASET_ROWS}
 	<div class="alert alert-info w-full">
 		<i class="ph-duotone ph-hourglass-medium text-xl"></i>
-		<span><strong>Großer Datensatz ({wizard.selectedRows.length} Schilder).</strong> Das kann einige Minuten dauern. Bei Problemen im Prüfen-Schritt nur einen Teil auswählen (z. B. nach Ausschuss filtern).</span>
+		<span>
+			<strong>Großer Datensatz ({wizard.selectedRows.length} Schilder).</strong> Das kann einige Minuten
+			dauern. Bei Problemen im Prüfen-Schritt nur einen Teil auswählen (z. B. nach Ausschuss filtern).
+		</span>
 	</div>
 {/if}
 
@@ -152,8 +157,18 @@
 {#if viewed?.url}
 	<section class="flex w-full flex-col gap-2" aria-label="PDF-Ansicht">
 		<h2 class="dmun-h2">{productInfo(viewed.type).title}</h2>
-		<iframe src={viewed.url} title="PDF: {viewed.filename}" class="h-[80vh] w-full border border-base-300 bg-white"></iframe>
+		<iframe
+			src={viewed.url}
+			title="PDF: {viewed.filename}"
+			class="border-base-300 h-[80vh] w-full border bg-white"
+		></iframe>
 	</section>
 {/if}
 
-<StepNav onBack={() => wizard.goTo('design')} backLabel="Gestaltung ändern" onNext={() => wizard.goTo('data')} nextLabel="Andere Daten laden" nextIcon="ph-upload-simple" />
+<StepNav
+	onBack={() => wizard.goTo('design')}
+	backLabel="Gestaltung ändern"
+	onNext={() => wizard.goTo('data')}
+	nextLabel="Andere Daten laden"
+	nextIcon="ph-upload-simple"
+/>

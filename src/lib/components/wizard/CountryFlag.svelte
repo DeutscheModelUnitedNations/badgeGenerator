@@ -5,7 +5,7 @@
 	let { code, hasImage }: { code?: string; hasImage: boolean } = $props();
 </script>
 
-<span class="flex h-6 w-8 shrink-0 items-center justify-center bg-base-200">
+<span class="bg-base-200 flex h-6 w-8 shrink-0 items-center justify-center">
 	{#if code && isValidCountryCode(code)}
 		<img src={flagUrl(code)} alt="" class="h-full w-full object-cover" />
 	{:else if hasImage}

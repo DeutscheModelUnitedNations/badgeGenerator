@@ -22,7 +22,6 @@
 	let showImageModal = $state(false);
 	let showCountryModal = $state(false);
 
-
 	function handleSubmit(e: Event) {
 		e.preventDefault();
 		const entry = buildSingleEntry(form);
@@ -70,7 +69,7 @@
 	<!-- Submit button -->
 	<button type="submit" class="btn btn-primary w-full" disabled={!canSubmitSingleEntry(form)}>
 		{submitLabel}
-		<i class="ph-duotone ph-check w-4 h-4"></i>
+		<i class="ph-duotone ph-check h-4 w-4"></i>
 	</button>
 </form>
 

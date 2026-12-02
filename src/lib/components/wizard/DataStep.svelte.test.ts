@@ -53,12 +53,22 @@ describe('DataStep', () => {
 		const { wizard } = setup();
 		paste('Wer\tWo\nMax\tFR');
 		expect(await screen.findAllByText(/Keine Spalte ist als/)).toHaveLength(2);
-		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wer'), { target: { value: 'name' } });
-		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wo'), { target: { value: 'name' } });
+		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wer'), {
+			target: { value: 'name' }
+		});
+		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wo'), {
+			target: { value: 'name' }
+		});
 		expect(screen.getByLabelText('Bedeutung der Spalte Wer')).toHaveValue('');
-		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wer'), { target: { value: 'countryAlpha2Code' } });
-		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wo'), { target: { value: '' } });
-		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wo'), { target: { value: 'committee' } });
+		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wer'), {
+			target: { value: 'countryAlpha2Code' }
+		});
+		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wo'), {
+			target: { value: '' }
+		});
+		await fireEvent.change(screen.getByLabelText('Bedeutung der Spalte Wo'), {
+			target: { value: 'committee' }
+		});
 		await fireEvent.click(screen.getByRole('button', { name: /1 Zeilen übernehmen/ }));
 		expect(wizard.rows[0].data).toEqual({ countryAlpha2Code: 'MAX', committee: 'FR' });
 
@@ -90,13 +100,17 @@ describe('DataStep', () => {
 		fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }));
 		setup();
 		await fireEvent.click(screen.getByRole('button', { name: /Beispieldaten/ }));
-		expect(await screen.findByText('Das Beispiel konnte nicht geladen werden.')).toBeInTheDocument();
+		expect(
+			await screen.findByText('Das Beispiel konnte nicht geladen werden.')
+		).toBeInTheDocument();
 	});
 
 	it('creates a dataset from a single entry', async () => {
 		const { wizard } = setup();
 		await fireEvent.click(screen.getByRole('button', { name: /Einzeln eingeben/ }));
-		await fireEvent.input(screen.getByPlaceholderText('Max Mustermann'), { target: { value: 'Max' } });
+		await fireEvent.input(screen.getByPlaceholderText('Max Mustermann'), {
+			target: { value: 'Max' }
+		});
 		await fireEvent.click(screen.getByRole('button', { name: /Suchen/ }));
 		const picker = within(screen.getAllByRole('dialog').at(-1)!);
 		await fireEvent.click(picker.getByRole('button', { name: /^Frankreich/ }));

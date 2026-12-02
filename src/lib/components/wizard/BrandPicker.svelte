@@ -18,7 +18,13 @@
 			extraClass="flex-col items-center gap-2 text-center"
 			title={brand.subtitle}
 		>
-			<input type="radio" class="sr-only" name="brand" value={brand.value} bind:group={wizard.design.brand} />
+			<input
+				type="radio"
+				class="sr-only"
+				name="brand"
+				value={brand.value}
+				bind:group={wizard.design.brand}
+			/>
 			<img src={brandLogo(brand.value)} alt="" class="h-14 w-full object-contain" />
 			<span class="text-sm font-bold">{brand.title}</span>
 		</ChoiceCard>

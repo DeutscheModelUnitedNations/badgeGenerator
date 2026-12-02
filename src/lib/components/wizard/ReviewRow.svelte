@@ -52,7 +52,9 @@
 
 <tr
 	id="row-{index}"
-	class="align-top transition-colors {highlighted ? 'bg-accent/30' : ''} {row.selected ? '' : 'opacity-50'}"
+	class="align-top transition-colors {highlighted ? 'bg-accent/30' : ''} {row.selected
+		? ''
+		: 'opacity-50'}"
 >
 	<td>
 		<input
@@ -62,7 +64,7 @@
 			bind:checked={wizard.rows[index].selected}
 		/>
 	</td>
-	<td class="pt-3 font-mono text-xs text-base-content/60">{index + 1}</td>
+	<td class="text-base-content/60 pt-3 font-mono text-xs">{index + 1}</td>
 	<td>{@render textInput('name', 'min-w-44')}</td>
 	<td>{@render textInput('committee', 'min-w-32')}</td>
 	<td>

@@ -25,10 +25,10 @@
 </script>
 
 {#snippet pickerInput(placeholder: string, value: string, onSearch: () => void, extraClass = '')}
-	<div class={["flex gap-2", extraClass]}>
+	<div class={['flex gap-2', extraClass]}>
 		<input type="text" {placeholder} class="input flex-1" {value} readonly />
 		<button type="button" class="btn btn-primary" onclick={onSearch}>
-			<i class="ph-duotone ph-magnifying-glass w-4 h-4"></i>
+			<i class="ph-duotone ph-magnifying-glass h-4 w-4"></i>
 			Suchen
 		</button>
 	</div>
@@ -46,7 +46,7 @@
 				class:tab-active={form.countryInputMode === mode}
 				onclick={() => switchMode(mode)}
 			>
-				<i class="ph-duotone {icon} w-3 h-3 mr-1"></i>
+				<i class="ph-duotone {icon} mr-1 h-3 w-3"></i>
 				{label}
 			</button>
 		{/each}
@@ -54,12 +54,7 @@
 
 	{#if form.countryInputMode === 'country'}
 		<!-- Country selection with modal -->
-		{@render pickerInput(
-			'Land auswählen...',
-			form.countryName,
-			onSearchCountry,
-			'mb-2'
-		)}
+		{@render pickerInput('Land auswählen...', form.countryName, onSearchCountry, 'mb-2')}
 		<input
 			type="text"
 			placeholder="Anzeigename überschreiben (optional)"
@@ -72,7 +67,7 @@
 		<input
 			type="text"
 			placeholder="Anzeigename (z.B. Vereinte Nationen)"
-			class="input w-full mb-2"
+			class="input mb-2 w-full"
 			bind:value={form.countryName}
 			required
 		/>

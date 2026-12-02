@@ -56,7 +56,9 @@ describe('generator flow', () => {
 		const next = screen.getByRole('button', { name: /Weiter zur Gestaltung/ });
 		expect(next).toBeDisabled();
 
-		await fireEvent.input(screen.getByLabelText('Ländercode, Zeile 2'), { target: { value: 'is' } });
+		await fireEvent.input(screen.getByLabelText('Ländercode, Zeile 2'), {
+			target: { value: 'is' }
+		});
 		expect(screen.getByText(/Alles in Ordnung/)).toBeInTheDocument();
 		await fireEvent.click(next);
 
@@ -75,7 +77,9 @@ describe('generator flow', () => {
 
 		expect(await screen.findByRole('heading', { name: 'Herunterladen' })).toBeInTheDocument();
 		await waitFor(() => expect(screen.getAllByText('Fertig')).toHaveLength(2));
-		const calls = generatePDFInWorker.mock.calls.slice(-2).map(([p]) => [p.type, p.brand, p.sheetLayout]);
+		const calls = generatePDFInWorker.mock.calls
+			.slice(-2)
+			.map(([p]) => [p.type, p.brand, p.sheetLayout]);
 		expect(calls).toEqual([
 			['PLACARD', 'DMUN', 'a4'],
 			['VERTICAL_BADGE', 'DMUN', 'a4']
@@ -84,7 +88,9 @@ describe('generator flow', () => {
 		expect(screen.getByText('10 pro A4-Seite.')).toBeInTheDocument();
 
 		// Settings and data survive a reload
-		expect(JSON.parse(localStorage.getItem('badge-generator-design')!)).toMatchObject({ brand: 'DMUN' });
+		expect(JSON.parse(localStorage.getItem('badge-generator-design')!)).toMatchObject({
+			brand: 'DMUN'
+		});
 		expect(JSON.parse(sessionStorage.getItem('badge-generator-session')!).rows).toHaveLength(2);
 
 		await fireEvent.click(stepButton(/Daten/));

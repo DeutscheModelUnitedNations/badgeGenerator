@@ -1,11 +1,6 @@
 <script lang="ts">
 	import type { ImageListItem } from '$lib/types';
-	import {
-		formatDate,
-		formatFileSize,
-		imageActionList,
-		type ImageActions
-	} from '$lib/ui/format';
+	import { formatDate, formatFileSize, imageActionList, type ImageActions } from '$lib/ui/format';
 
 	interface Props extends ImageActions {
 		image: ImageListItem;
@@ -17,27 +12,27 @@
 <tr class="hover">
 	<td>
 		<button
-			class="w-16 h-12 overflow-hidden cursor-pointer"
+			class="h-12 w-16 cursor-pointer overflow-hidden"
 			onclick={() => actions.onPreview?.(image)}
 		>
 			<img
 				src="{image.url}?preview&v={image.fileSize}"
 				alt={image.title}
-				class="w-full h-full object-cover"
+				class="h-full w-full object-cover"
 				loading="lazy"
 			/>
 		</button>
 	</td>
 	<td>
-		<span class="font-bold truncate max-w-xs block" title={image.title}>{image.title}</span>
+		<span class="block max-w-xs truncate font-bold" title={image.title}>{image.title}</span>
 	</td>
 	<td class="hidden sm:table-cell">
 		<span class="badge badge-ghost badge-sm uppercase">{image.extension}</span>
 	</td>
-	<td class="hidden md:table-cell text-base-content/70">
+	<td class="text-base-content/70 hidden md:table-cell">
 		{formatFileSize(image.fileSize)}
 	</td>
-	<td class="hidden lg:table-cell text-base-content/70">
+	<td class="text-base-content/70 hidden lg:table-cell">
 		{formatDate(image.createdAt)}
 	</td>
 	<td>
@@ -48,7 +43,7 @@
 					onclick={action.run}
 					title={action.title}
 				>
-					<i class="ph-duotone {action.icon} w-4 h-4"></i>
+					<i class="ph-duotone {action.icon} h-4 w-4"></i>
 				</button>
 			{/each}
 		</div>

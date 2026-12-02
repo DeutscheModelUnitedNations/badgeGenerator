@@ -34,11 +34,11 @@
 </script>
 
 <!-- Info sidebar -->
-<div class="w-full md:w-72 p-4 border-t md:border-t-0 md:border-l border-base-300">
-	<div class="flex justify-between items-start mb-4">
-		<h3 class="text-lg font-bold break-all pr-2">{image.title}</h3>
+<div class="border-base-300 w-full border-t p-4 md:w-72 md:border-t-0 md:border-l">
+	<div class="mb-4 flex items-start justify-between">
+		<h3 class="pr-2 text-lg font-bold break-all">{image.title}</h3>
 		<button class="btn btn-ghost btn-sm btn-square" onclick={onClose} aria-label="Close">
-			<i class="ph-duotone ph-x w-5 h-5"></i>
+			<i class="ph-duotone ph-x h-5 w-5"></i>
 		</button>
 	</div>
 
@@ -53,7 +53,7 @@
 
 	<div class="mt-6 space-y-2">
 		<button class="btn btn-outline btn-block" onclick={onEditClick}>
-			<i class="ph-duotone ph-pencil-simple-line w-4 h-4"></i>
+			<i class="ph-duotone ph-pencil-simple-line h-4 w-4"></i>
 			Bearbeiten
 		</button>
 		<a
@@ -61,7 +61,7 @@
 			download="{image.title}.{image.extension}"
 			class="btn btn-primary btn-block"
 		>
-			<i class="ph-duotone ph-download-simple w-4 h-4"></i>
+			<i class="ph-duotone ph-download-simple h-4 w-4"></i>
 			Herunterladen
 		</a>
 	</div>

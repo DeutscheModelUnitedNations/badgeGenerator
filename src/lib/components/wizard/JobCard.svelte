@@ -38,12 +38,16 @@
 	}
 </script>
 
-<article class="flex flex-col gap-3 border p-5 {job.status === 'done' ? 'border-primary' : 'border-base-300'}">
+<article
+	class="flex flex-col gap-3 border p-5 {job.status === 'done'
+		? 'border-primary'
+		: 'border-base-300'}"
+>
 	<header class="flex items-start gap-3">
-		<i class="ph-duotone {product.icon} text-3xl text-primary"></i>
+		<i class="ph-duotone {product.icon} text-primary text-3xl"></i>
 		<div class="min-w-0 flex-1">
 			<h2 class="font-bold">{product.title}</h2>
-			<p class="truncate text-sm text-base-content/70">{job.filename}</p>
+			<p class="text-base-content/70 truncate text-sm">{job.filename}</p>
 		</div>
 		<JobStatusBadge status={job.status} />
 	</header>
@@ -73,9 +77,9 @@
 				</button>
 			{/if}
 		</div>
-		<ul class="flex flex-col gap-1 text-sm text-base-content/80">
+		<ul class="text-base-content/80 flex flex-col gap-1 text-sm">
 			{#each hints as hint (hint)}
-				<li class="flex gap-2"><i class="ph-duotone ph-printer mt-0.5 text-primary"></i>{hint}</li>
+				<li class="flex gap-2"><i class="ph-duotone ph-printer text-primary mt-0.5"></i>{hint}</li>
 			{/each}
 		</ul>
 	{/if}

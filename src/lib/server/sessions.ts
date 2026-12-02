@@ -49,9 +49,7 @@ export async function createSession(db: Database, data: unknown) {
 }
 
 type SessionLookup =
-	| { status: 'found'; data: SessionData }
-	| { status: 'not_found' }
-	| { status: 'expired' };
+	{ status: 'found'; data: SessionData } | { status: 'not_found' } | { status: 'expired' };
 
 /** Looks up a session; an expired session is deleted. */
 export async function findSession(db: Database, token: string): Promise<SessionLookup> {

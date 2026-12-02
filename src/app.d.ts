@@ -1,6 +1,6 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import type {Database} from 'sqlite3'
+import type { Database } from 'sqlite3';
 
 declare global {
 	namespace App {
@@ -17,7 +17,7 @@ declare global {
 		interface Locals {
 			db: Database;
 		}
-		
+
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

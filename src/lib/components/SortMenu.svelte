@@ -23,10 +23,10 @@
 <!-- Sort dropdown -->
 <div class="dropdown dropdown-end">
 	<div tabindex="0" role="button" class="btn btn-ghost gap-2">
-		<i class="ph-duotone ph-sort-descending w-4 h-4"></i>
+		<i class="ph-duotone ph-sort-descending h-4 w-4"></i>
 		Sortieren
 	</div>
-	<ul class="dropdown-content z-10 menu p-2 bg-base-100 border border-base-300 w-52">
+	<ul class="dropdown-content menu bg-base-100 border-base-300 z-10 w-52 border p-2">
 		{#each sortOptions as option (option.field)}
 			<li>
 				<button class:active={sortField === option.field} onclick={() => onSort(option.field)}>

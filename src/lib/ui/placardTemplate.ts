@@ -17,8 +17,7 @@ export const emptyTemplateState = (error: string | null = null): TemplateState =
 });
 
 type TemplatePdf =
-	| { file: File; bytes: Uint8Array; pageCount: number; error?: undefined }
-	| { error: string };
+	{ file: File; bytes: Uint8Array; pageCount: number; error?: undefined } | { error: string };
 
 /** Reads and validates an uploaded placard template PDF. */
 async function readTemplatePdf(file: File): Promise<TemplatePdf> {

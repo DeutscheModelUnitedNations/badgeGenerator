@@ -24,11 +24,10 @@ function run(
 		request: new Request(`http://localhost${path}`, { method, headers }),
 		locals
 	};
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	return createHandle(
 		db,
 		allowed
-	)({ event: event as any, resolve: async () => new Response('ok') });
+	)({ event: event as never, resolve: async () => new Response('ok') });
 }
 
 describe('createHandle', () => {

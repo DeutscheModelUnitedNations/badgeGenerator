@@ -30,7 +30,7 @@
 </script>
 
 <!-- Toolbar -->
-<div class="flex flex-col sm:flex-row gap-3 mb-6">
+<div class="mb-6 flex flex-col gap-3 sm:flex-row">
 	<!-- Search -->
 	<div class="flex-1">
 		<input
@@ -51,7 +51,7 @@
 				onclick={() => onViewMode(option.mode)}
 				title={option.title}
 			>
-				<i class="ph-duotone {option.icon} w-4 h-4"></i>
+				<i class="ph-duotone {option.icon} h-4 w-4"></i>
 			</button>
 		{/each}
 	</div>

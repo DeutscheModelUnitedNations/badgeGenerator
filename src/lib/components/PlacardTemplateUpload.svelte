@@ -31,8 +31,8 @@
 	}
 </script>
 
-<div class="w-full bg-base-200 p-6">
-	<p class="text-sm text-base-content/70 mb-3">
+<div class="bg-base-200 w-full p-6">
+	<p class="text-base-content/70 mb-3 text-sm">
 		Optional: Eine PDF-Vorlage als Hintergrund oder Rückseite der Länderschilder.
 	</p>
 
@@ -65,13 +65,15 @@
 		{:else if template.file}
 			<div class="alert alert-success alert-sm">
 				<i class="ph-duotone ph-check-circle"></i>
-				<span>Vorlage geladen: {template.file.name} ({template.pageCount}
-					{template.pageCount === 1 ? 'Seite' : 'Seiten'})</span>
+				<span>
+					Vorlage geladen: {template.file.name} ({template.pageCount}
+					{template.pageCount === 1 ? 'Seite' : 'Seiten'})
+				</span>
 			</div>
 
 			<Tabs tabs={modeTabs} bind:activeTab={mode} {disabled} />
 
-			<div class="text-sm text-base-content/70">{modeDescriptions[mode]}</div>
+			<div class="text-base-content/70 text-sm">{modeDescriptions[mode]}</div>
 
 			{#if mode === 'both' && template.pageCount < 2}
 				<div class="alert alert-warning alert-sm">

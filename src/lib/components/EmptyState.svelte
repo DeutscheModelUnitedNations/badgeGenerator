@@ -7,9 +7,9 @@
 	let { message, hint }: Props = $props();
 </script>
 
-<div class="text-center py-8 text-base-content/60">
+<div class="text-base-content/60 py-8 text-center">
 	<p>{message}</p>
 	{#if hint}
-		<p class="text-sm mt-2">{hint}</p>
+		<p class="mt-2 text-sm">{hint}</p>
 	{/if}
 </div>

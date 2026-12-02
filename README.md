@@ -33,16 +33,16 @@ A web-based tool for generating printable name badges and placards for Model Uni
 
 Column names don't need to match exactly: after uploading you can assign each column, and common German and English headers (`Name`, `Vorname`/`Nachname`, `Land`, `Delegation`, `Ländercode`, `Gremium`, `Ausschuss`, `Pronomen`, …) are recognised automatically. The canonical column names are:
 
-| Column | Required | Description |
-|--------|----------|-------------|
-| `name` | Yes* | Person's full name |
-| `countryName` | No | Display name (e.g., "Deutschland", "France"); filled in from the code if empty |
-| `countryAlpha2Code` | No* | ISO 3166-1 alpha-2 code (e.g., "DE", "FR") or "UN" |
-| `alternativeImage` | No* | Custom image name from the image library |
-| `committee` | No | Committee name (shown in parentheses after name) |
-| `pronouns` | No | Pronouns (e.g., "sie/ihr", "he/him") |
-| `id` | No | ID number (generates barcode on vertical badges) |
-| `mediaConsentStatus` | No | `NOT_SET`, `NOT_ALLOWED`, `PARTIALLY_ALLOWED`, `ALLOWED_ALL` |
+| Column               | Required | Description                                                                    |
+| -------------------- | -------- | ------------------------------------------------------------------------------ |
+| `name`               | Yes*     | Person's full name                                                             |
+| `countryName`        | No       | Display name (e.g., "Deutschland", "France"); filled in from the code if empty |
+| `countryAlpha2Code`  | No*      | ISO 3166-1 alpha-2 code (e.g., "DE", "FR") or "UN"                             |
+| `alternativeImage`   | No*      | Custom image name from the image library                                       |
+| `committee`          | No       | Committee name (shown in parentheses after name)                               |
+| `pronouns`           | No       | Pronouns (e.g., "sie/ihr", "he/him")                                           |
+| `id`                 | No       | ID number (generates barcode on vertical badges)                               |
+| `mediaConsentStatus` | No       | `NOT_SET`, `NOT_ALLOWED`, `PARTIALLY_ALLOWED`, `ALLOWED_ALL`                   |
 
 *Each row needs `name` or `committee`, and either `countryAlpha2Code` or `alternativeImage` (with `countryName`). Problems are shown per cell in the review step and can be fixed there.
 
@@ -56,14 +56,14 @@ The simplest integration method — no JavaScript required:
 
 ```html
 <form action="https://your-instance.example.com/api/session/create" method="POST">
-  <input type="hidden" name="name" value="Max Mustermann">
-  <input type="hidden" name="countryName" value="Deutschland">
-  <input type="hidden" name="countryAlpha2Code" value="DE">
-  <input type="hidden" name="committee" value="Generalversammlung">
-  <input type="hidden" name="pronouns" value="er/ihm">
-  <input type="hidden" name="id" value="12345">
-  <input type="hidden" name="mediaConsentStatus" value="ALLOWED_ALL">
-  <button type="submit">Badge erstellen</button>
+	<input type="hidden" name="name" value="Max Mustermann" />
+	<input type="hidden" name="countryName" value="Deutschland" />
+	<input type="hidden" name="countryAlpha2Code" value="DE" />
+	<input type="hidden" name="committee" value="Generalversammlung" />
+	<input type="hidden" name="pronouns" value="er/ihm" />
+	<input type="hidden" name="id" value="12345" />
+	<input type="hidden" name="mediaConsentStatus" value="ALLOWED_ALL" />
+	<button type="submit">Badge erstellen</button>
 </form>
 ```
 
@@ -75,13 +75,13 @@ For applications that need programmatic access:
 
 ```javascript
 async function openBadgeGenerator(userData) {
-  const response = await fetch('https://your-instance.example.com/api/session', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(userData)
-  });
-  const { token, url } = await response.json();
-  window.location.href = url;
+	const response = await fetch('https://your-instance.example.com/api/session', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(userData)
+	});
+	const { token, url } = await response.json();
+	window.location.href = url;
 }
 ```
 
@@ -111,24 +111,24 @@ The development server will start at `http://localhost:5173`.
 
 ### Available Commands
 
-| Command | Description |
-|---------|-------------|
-| `bun run dev` | Start development server with hot reload |
-| `bun run build` | Production build (runs prepareFlags.ts then vite build) |
-| `bun run check` | Type checking with svelte-check |
-| `bun run check:watch` | Type checking in watch mode |
-| `bun run format` | Format code with Prettier |
-| `bun run lint` | Check code formatting |
-| `bun run preview` | Preview production build |
+| Command               | Description                                             |
+| --------------------- | ------------------------------------------------------- |
+| `bun run dev`         | Start development server with hot reload                |
+| `bun run build`       | Production build (runs prepareFlags.ts then vite build) |
+| `bun run check`       | Type checking with svelte-check                         |
+| `bun run check:watch` | Type checking in watch mode                             |
+| `bun run format`      | Format code with Prettier                               |
+| `bun run lint`        | Check code formatting                                   |
+| `bun run preview`     | Preview production build                                |
 
 ### Environment Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `HOST` | Server host | `0.0.0.0` |
-| `PORT` | Server port | `3000` |
-| `ORIGIN` | Full origin URL for CORS | — |
-| `DATA_DIR` | Directory for SQLite database | `./` |
+| Variable         | Description                                                                                 | Default                    |
+| ---------------- | ------------------------------------------------------------------------------------------- | -------------------------- |
+| `HOST`           | Server host                                                                                 | `0.0.0.0`                  |
+| `PORT`           | Server port                                                                                 | `3000`                     |
+| `ORIGIN`         | Full origin URL for CORS                                                                    | —                          |
+| `DATA_DIR`       | Directory for SQLite database                                                               | `./`                       |
 | `PUBLIC_CDN_URL` | Asset CDN base URL (the directory containing `manifest.json`), used for logos and UI images | `https://cdn.dmun.de/cdn/` |
 
 Logos are not bundled; they are loaded from the asset CDN at runtime (see [Logos and the Asset CDN](#logos-and-the-asset-cdn)).
@@ -219,8 +219,8 @@ Add an entry to `BRANDS` in `src/lib/ui/products.ts`:
 
 ```typescript
 export const BRANDS = [
-  // …
-  { value: 'YOUR-BRAND', title: 'Your Brand', subtitle: 'Your Conference' }
+	// …
+	{ value: 'YOUR-BRAND', title: 'Your Brand', subtitle: 'Your Conference' }
 ];
 ```
 
@@ -245,6 +245,7 @@ The user interface is written in German. To translate:
 3. Update validation messages in `src/lib/tableSchema.ts`
 
 Key files with translatable strings:
+
 - `src/lib/components/wizard/` — the four steps of the generator
 - `src/lib/ui/rowValidation.ts` — validation messages in the review step
 - `src/lib/ui/products.ts` — product descriptions and print hints
@@ -266,19 +267,19 @@ Input (XLSX/CSV/pasted cells)
 
 ### Key Modules
 
-| Module | Purpose |
-|--------|---------|
-| `src/lib/tableSchema.ts` | Zod schema for input data validation |
-| `src/lib/pdfCommon.ts` | Shared PDF utilities and brand configuration |
-| `src/lib/placardGeneration.ts` | A4 placard generator (2-sided design) |
-| `src/lib/verticalBadgeGeneration.ts` | 55mm × 85mm lanyard badge |
-| `src/lib/horizontalBadgeGeneration.ts` | 85mm × 55mm pin badge |
-| `src/lib/stores/wizard.svelte.ts` | State of the four-step flow (dataset, validation, design settings) |
-| `src/lib/components/wizard/` | The step components |
-| `src/lib/imposition.ts` | Arranges badge/flag pages on A4 sheets with cut marks |
-| `src/lib/cdn.ts` | Asset CDN configuration and logo paths |
-| `src/routes/api/img/` | Custom image upload/retrieval API |
-| `src/routes/api/cdn/` | Same-origin proxy for CDN images used in PDFs |
+| Module                                 | Purpose                                                            |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| `src/lib/tableSchema.ts`               | Zod schema for input data validation                               |
+| `src/lib/pdfCommon.ts`                 | Shared PDF utilities and brand configuration                       |
+| `src/lib/placardGeneration.ts`         | A4 placard generator (2-sided design)                              |
+| `src/lib/verticalBadgeGeneration.ts`   | 55mm × 85mm lanyard badge                                          |
+| `src/lib/horizontalBadgeGeneration.ts` | 85mm × 55mm pin badge                                              |
+| `src/lib/stores/wizard.svelte.ts`      | State of the four-step flow (dataset, validation, design settings) |
+| `src/lib/components/wizard/`           | The step components                                                |
+| `src/lib/imposition.ts`                | Arranges badge/flag pages on A4 sheets with cut marks              |
+| `src/lib/cdn.ts`                       | Asset CDN configuration and logo paths                             |
+| `src/routes/api/img/`                  | Custom image upload/retrieval API                                  |
+| `src/routes/api/cdn/`                  | Same-origin proxy for CDN images used in PDFs                      |
 
 For detailed developer documentation, see `CLAUDE.md`.
 

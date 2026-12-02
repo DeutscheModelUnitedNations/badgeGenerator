@@ -9,7 +9,9 @@ vi.stubGlobal('fetch', fetchMock);
 beforeEach(() => {
 	fetchMock
 		.mockReset()
-		.mockResolvedValue(new Response(JSON.stringify([{ title: 'logo', extension: 'png', url: '' }])));
+		.mockResolvedValue(
+			new Response(JSON.stringify([{ title: 'logo', extension: 'png', url: '' }]))
+		);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -25,7 +27,9 @@ const nameInputs = () => screen.queryAllByLabelText(/^Name, Zeile/);
 describe('ReviewStep', () => {
 	it('checks images against the image list', async () => {
 		const wizard = setup([{ name: 'A', alternativeImage: 'unbekannt', countryName: 'X' }]);
-		expect((await screen.findAllByText(/gibt es nicht in der Bilderliste/)).length).toBeGreaterThan(0);
+		expect((await screen.findAllByText(/gibt es nicht in der Bilderliste/)).length).toBeGreaterThan(
+			0
+		);
 		expect(wizard.imageTitles).toEqual(new Set(['logo']));
 		await fireEvent.input(screen.getByLabelText('Bild, Zeile 1'), { target: { value: 'logo' } });
 		expect(screen.queryByText(/gibt es nicht in der Bilderliste/)).not.toBeInTheDocument();
@@ -48,17 +52,27 @@ describe('ReviewStep', () => {
 		expect(nameInputs()).toHaveLength(1);
 		await fireEvent.input(screen.getByRole('searchbox'), { target: { value: '' } });
 
-		await fireEvent.change(screen.getByLabelText('Nach Ausschuss filtern'), { target: { value: 'SR' } });
+		await fireEvent.change(screen.getByLabelText('Nach Ausschuss filtern'), {
+			target: { value: 'SR' }
+		});
 		expect(nameInputs()).toHaveLength(2);
 		await fireEvent.click(screen.getByLabelText('Alle angezeigten Zeilen auswählen'));
 		expect(wizard.selectedIndices).toEqual([0]);
-		await fireEvent.change(screen.getByLabelText('Nach Ausschuss filtern'), { target: { value: '' } });
+		await fireEvent.change(screen.getByLabelText('Nach Ausschuss filtern'), {
+			target: { value: '' }
+		});
 
-		await fireEvent.change(screen.getByLabelText('Zeilen filtern'), { target: { value: 'unselected' } });
+		await fireEvent.change(screen.getByLabelText('Zeilen filtern'), {
+			target: { value: 'unselected' }
+		});
 		expect(nameInputs().map((i) => (i as HTMLInputElement).value)).toEqual(['Erika', 'Ohne Land']);
-		await fireEvent.change(screen.getByLabelText('Zeilen filtern'), { target: { value: 'issues' } });
+		await fireEvent.change(screen.getByLabelText('Zeilen filtern'), {
+			target: { value: 'issues' }
+		});
 		expect(nameInputs()).toHaveLength(1);
-		await fireEvent.change(screen.getByLabelText('Zeilen filtern'), { target: { value: 'nothing' } });
+		await fireEvent.change(screen.getByLabelText('Zeilen filtern'), {
+			target: { value: 'nothing' }
+		});
 		await fireEvent.click(screen.getByRole('button', { name: /Zum Drucken/ }));
 		expect(nameInputs()).toHaveLength(1);
 		await fireEvent.click(screen.getByRole('button', { name: /Zum Drucken/ }));
@@ -66,7 +80,10 @@ describe('ReviewStep', () => {
 	});
 
 	it('deselects rows with errors and jumps to them', async () => {
-		const wizard = setup([{ name: 'A', countryAlpha2Code: 'DE' }, { name: 'B', countryAlpha2Code: 'XX' }]);
+		const wizard = setup([
+			{ name: 'A', countryAlpha2Code: 'DE' },
+			{ name: 'B', countryAlpha2Code: 'XX' }
+		]);
 		expect(screen.getByText(/1 ausgewählte Zeile hat Fehler/)).toBeInTheDocument();
 		await fireEvent.click(screen.getByRole('button', { name: /Zeile 2 · Ländercode/ }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Fehlerhafte Zeilen abwählen' }));
@@ -77,9 +94,13 @@ describe('ReviewStep', () => {
 
 	it('edits, adds, duplicates and deletes rows (with undo)', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-		const wizard = setup([{ name: 'Max', countryAlpha2Code: 'DE', mediaConsentStatus: 'JA' as never }]);
+		const wizard = setup([
+			{ name: 'Max', countryAlpha2Code: 'DE', mediaConsentStatus: 'JA' as never }
+		]);
 		expect(screen.getByLabelText('Medienfreigabe, Zeile 1')).toHaveValue('JA');
-		await fireEvent.change(screen.getByLabelText('Medienfreigabe, Zeile 1'), { target: { value: 'NOT_ALLOWED' } });
+		await fireEvent.change(screen.getByLabelText('Medienfreigabe, Zeile 1'), {
+			target: { value: 'NOT_ALLOWED' }
+		});
 		expect(wizard.rows[0].data.mediaConsentStatus).toBe('NOT_ALLOWED');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Zeile 1 im Formular bearbeiten' }));
@@ -100,8 +121,12 @@ describe('ReviewStep', () => {
 		expect(screen.queryByRole('button', { name: 'Rückgängig' })).not.toBeInTheDocument();
 
 		await fireEvent.click(screen.getByRole('button', { name: /Zeile hinzufügen/ }));
-		await fireEvent.input(screen.getByPlaceholderText('Max Mustermann'), { target: { value: 'Neu' } });
-		await fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Schließen' }));
+		await fireEvent.input(screen.getByPlaceholderText('Max Mustermann'), {
+			target: { value: 'Neu' }
+		});
+		await fireEvent.click(
+			within(screen.getByRole('dialog')).getByRole('button', { name: 'Schließen' })
+		);
 		expect(nameInputs()).toHaveLength(1);
 	});
 

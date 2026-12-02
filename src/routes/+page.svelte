@@ -4,7 +4,11 @@
 	import { WizardState } from '$lib/stores/wizard.svelte';
 	import { loadDesign, saveDesign } from '$lib/ui/designSettings';
 	import { loadSession, saveSession } from '$lib/ui/sessionStore';
-	import { applySingleEntryParams, buildSingleEntry, emptySingleEntryForm } from '$lib/ui/singleEntry';
+	import {
+		applySingleEntryParams,
+		buildSingleEntry,
+		emptySingleEntryForm
+	} from '$lib/ui/singleEntry';
 	import DataStep from '$lib/components/wizard/DataStep.svelte';
 	import DesignStep from '$lib/components/wizard/DesignStep.svelte';
 	import DownloadStep from '$lib/components/wizard/DownloadStep.svelte';

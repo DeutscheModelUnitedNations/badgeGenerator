@@ -27,7 +27,7 @@
 </script>
 
 {#snippet section(title: string, icon: string)}
-	<legend class="mb-3 flex items-center gap-2 dmun-h2">
+	<legend class="dmun-h2 mb-3 flex items-center gap-2">
 		<i class="ph-duotone {icon}"></i>
 		{title}
 	</legend>
@@ -35,14 +35,18 @@
 
 <StepHeader
 	title="Gestalten"
-	subtitle="{count} {count === 1 ? 'Schild' : 'Schilder'} · Was du hier änderst, siehst du sofort in der Vorschau."
+	subtitle="{count} {count === 1
+		? 'Schild'
+		: 'Schilder'} · Was du hier änderst, siehst du sofort in der Vorschau."
 />
 
 <div class="grid w-full gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
 	<div class="flex min-w-0 flex-col gap-8">
 		<fieldset>
 			{@render section('Was soll gedruckt werden?', 'ph-printer')}
-			<p class="mb-3 text-sm text-base-content/70">Mehrfachauswahl möglich – alles wird in einem Rutsch erstellt.</p>
+			<p class="text-base-content/70 mb-3 text-sm">
+				Mehrfachauswahl möglich – alles wird in einem Rutsch erstellt.
+			</p>
 			<ProductPicker {wizard} />
 		</fieldset>
 
@@ -63,17 +67,27 @@
 		{#if uses.template}
 			<fieldset>
 				{@render section('Länderschild-Vorlage', 'ph-file-pdf')}
-				<PlacardTemplateUpload bind:template={wizard.template.state} bind:mode={wizard.template.mode} disabled={false} />
+				<PlacardTemplateUpload
+					bind:template={wizard.template.state}
+					bind:mode={wizard.template.mode}
+					disabled={false}
+				/>
 			</fieldset>
 		{/if}
 
 		{#if autoNames > 0}
 			<fieldset>
 				{@render section('Sprache der Ländernamen', 'ph-translate')}
-				<p class="mb-3 text-sm text-base-content/70">
-					Bei {autoNames} {autoNames === 1 ? 'Schild' : 'Schildern'} ist kein Ländername angegeben – er wird aus dem Ländercode in dieser Sprache ergänzt.
+				<p class="text-base-content/70 mb-3 text-sm">
+					Bei {autoNames}
+					{autoNames === 1 ? 'Schild' : 'Schildern'} ist kein Ländername angegeben – er wird aus dem Ländercode
+					in dieser Sprache ergänzt.
 				</p>
-				<select class="select w-full sm:w-64" bind:value={wizard.design.countryNameLanguage} aria-label="Sprache der Ländernamen">
+				<select
+					class="select w-full sm:w-64"
+					bind:value={wizard.design.countryNameLanguage}
+					aria-label="Sprache der Ländernamen"
+				>
 					{#each COUNTRY_NAME_LANGUAGES as language (language.code)}
 						<option value={language.code}>{language.label}</option>
 					{/each}

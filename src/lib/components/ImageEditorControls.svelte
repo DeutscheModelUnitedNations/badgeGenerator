@@ -24,8 +24,8 @@
 </script>
 
 <!-- Controls sidebar -->
-<div class="w-full md:w-72 p-4 border-t md:border-t-0 md:border-l border-base-300">
-	<h3 class="text-lg font-bold mb-4">Bild bearbeiten</h3>
+<div class="border-base-300 w-full border-t p-4 md:w-72 md:border-t-0 md:border-l">
+	<h3 class="mb-4 text-lg font-bold">Bild bearbeiten</h3>
 
 	<div class="space-y-5">
 		<ZoomSlider bind:zoom />
@@ -34,7 +34,7 @@
 
 		<!-- Reset button -->
 		<button class="btn btn-ghost btn-sm w-full" onclick={onReset}>
-			<i class="ph-duotone ph-arrow-counter-clockwise w-4 h-4"></i>
+			<i class="ph-duotone ph-arrow-counter-clockwise h-4 w-4"></i>
 			Zurücksetzen
 		</button>
 	</div>
@@ -42,7 +42,7 @@
 	<!-- Error message -->
 	{#if errorMessage}
 		<div class="alert alert-error text-sm">
-			<i class="ph-duotone ph-warning-circle w-4 h-4 shrink-0"></i>
+			<i class="ph-duotone ph-warning-circle h-4 w-4 shrink-0"></i>
 			<span>{errorMessage}</span>
 		</div>
 	{/if}
@@ -54,12 +54,12 @@
 				<span class="loading loading-spinner loading-sm"></span>
 				Speichern...
 			{:else}
-				<i class="ph-duotone ph-floppy-disk w-4 h-4"></i>
+				<i class="ph-duotone ph-floppy-disk h-4 w-4"></i>
 				Speichern
 			{/if}
 		</button>
 		<button class="btn btn-ghost btn-block" onclick={onCancel} disabled={isSaving}>
-			<i class="ph-duotone ph-x w-4 h-4"></i>
+			<i class="ph-duotone ph-x h-4 w-4"></i>
 			Abbrechen
 		</button>
 	</div>

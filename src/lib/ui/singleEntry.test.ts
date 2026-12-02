@@ -155,7 +155,15 @@ describe('applySingleEntryParams', () => {
 
 describe('singleEntryFormFromRow', () => {
 	it('opens an existing row in the form', () => {
-		const row = { name: 'Max', countryAlpha2Code: 'FR', pronouns: 'er', mediaConsentStatus: 'NOT_ALLOWED' as const };
-		expect(buildSingleEntry(singleEntryFormFromRow(row))).toMatchObject({ ...row, countryName: 'Frankreich' });
+		const row = {
+			name: 'Max',
+			countryAlpha2Code: 'FR',
+			pronouns: 'er',
+			mediaConsentStatus: 'NOT_ALLOWED' as const
+		};
+		expect(buildSingleEntry(singleEntryFormFromRow(row))).toMatchObject({
+			...row,
+			countryName: 'Frankreich'
+		});
 	});
 });

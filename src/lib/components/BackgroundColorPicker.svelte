@@ -10,12 +10,12 @@
 
 <!-- Background color -->
 <div>
-	<label class="text-sm text-base-content/60 block mb-2">Hintergrundfarbe</label>
+	<label class="text-base-content/60 mb-2 block text-sm">Hintergrundfarbe</label>
 	<div class="flex items-center gap-2">
 		<input
 			type="color"
 			bind:value={color}
-			class="w-10 h-10 cursor-pointer border border-base-300"
+			class="border-base-300 h-10 w-10 cursor-pointer border"
 		/>
 		<input
 			type="text"
@@ -25,10 +25,10 @@
 		/>
 	</div>
 	<!-- Quick color presets -->
-	<div class="flex gap-1 mt-2">
-		{#each presets as preset}
+	<div class="mt-2 flex gap-1">
+		{#each presets as preset (preset)}
 			<button
-				class="w-6 h-6 border border-base-300"
+				class="border-base-300 h-6 w-6 border"
 				style="background-color: {preset};"
 				onclick={() => (color = preset)}
 				title={preset}

@@ -41,12 +41,12 @@
 		{:else}
 			<!-- View mode -->
 			<!-- Image container -->
-			<div class="flex-1 flex items-center justify-center bg-base-200 p-4 min-h-[300px]">
+			<div class="bg-base-200 flex min-h-[300px] flex-1 items-center justify-center p-4">
 				{#key `${image.url}-${image.fileSize}`}
 					<img
 						src="{image.url}?v={image.fileSize}"
 						alt={image.title}
-						class="max-w-full max-h-[70vh] object-contain"
+						class="max-h-[70vh] max-w-full object-contain"
 					/>
 				{/key}
 			</div>

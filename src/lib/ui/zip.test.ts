@@ -17,7 +17,11 @@ function readZip(zip: Uint8Array) {
 		const local = view.getUint32(offset + 42, true);
 		const name = new TextDecoder().decode(zip.slice(offset + 46, offset + 46 + nameLength));
 		const dataStart = local + 30 + view.getUint16(local + 26, true);
-		entries.push({ name, crc, data: new TextDecoder().decode(zip.slice(dataStart, dataStart + size)) });
+		entries.push({
+			name,
+			crc,
+			data: new TextDecoder().decode(zip.slice(dataStart, dataStart + size))
+		});
 		offset += 46 + nameLength;
 	}
 	return entries;

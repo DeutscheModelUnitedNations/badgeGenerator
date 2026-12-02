@@ -38,10 +38,8 @@
 	{/each}
 </datalist>
 
-
-
-<div class="w-full overflow-x-auto border border-base-300">
-	<table class="table table-sm">
+<div class="border-base-300 w-full overflow-x-auto border">
+	<table class="table-sm table">
 		<thead class="bg-base-200">
 			<tr>
 				<th class="w-8">
@@ -78,7 +76,9 @@
 				/>
 			{:else}
 				<tr>
-					<td colspan="11" class="py-10 text-center text-base-content/60">Keine Zeilen passen zum Filter.</td>
+					<td colspan="11" class="text-base-content/60 py-10 text-center">
+						Keine Zeilen passen zum Filter.
+					</td>
 				</tr>
 			{/each}
 		</tbody>

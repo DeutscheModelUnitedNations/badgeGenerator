@@ -20,7 +20,7 @@
 </script>
 
 <Modal {onClose} panelClass="bg-base-100 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-	<div class="flex items-center justify-between border-b border-base-300 p-4">
+	<div class="border-base-300 flex items-center justify-between border-b p-4">
 		<h2 class="dmun-h2">{title}</h2>
 		<button class="btn btn-square btn-ghost btn-sm" onclick={onClose} aria-label="Schließen">
 			<i class="ph-duotone ph-x"></i>

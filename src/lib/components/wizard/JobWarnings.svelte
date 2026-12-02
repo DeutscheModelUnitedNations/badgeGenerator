@@ -14,7 +14,7 @@
 </script>
 
 {#if warnings.length > 0}
-	<details class="border border-warning/60 bg-warning/10 p-3" open={warnings.length <= 3}>
+	<details class="border-warning/60 bg-warning/10 border p-3" open={warnings.length <= 3}>
 		<summary class="cursor-pointer font-bold">
 			<i class="ph-duotone ph-warning"></i>
 			{warnings.length}

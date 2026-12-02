@@ -70,7 +70,10 @@
 			const response = await fetch('/sample/badges.csv');
 			if (!response.ok) throw new Error('Das Beispiel konnte nicht geladen werden.');
 			const text = await response.text();
-			tryParse(() => parseSpreadsheet(new TextEncoder().encode(text).buffer as ArrayBuffer, 'badges.csv'), 'Beispieldaten');
+			tryParse(
+				() => parseSpreadsheet(new TextEncoder().encode(text).buffer as ArrayBuffer, 'badges.csv'),
+				'Beispieldaten'
+			);
 		} catch (e) {
 			error = errorMessage(e);
 		}
@@ -79,16 +82,16 @@
 
 <div class="flex w-full flex-col gap-3">
 	<span class="dmun-stripe"></span>
-	<h1 class="text-4xl font-extralight text-base-content sm:text-5xl">Namens- und Länderschilder</h1>
-	<p class="max-w-2xl text-base-content/70">
+	<h1 class="text-base-content text-4xl font-extralight sm:text-5xl">Namens- und Länderschilder</h1>
+	<p class="text-base-content/70 max-w-2xl">
 		Von der Teilnehmendenliste zum druckfertigen PDF: Daten laden, prüfen, Design wählen,
 		herunterladen.
 	</p>
 </div>
 
 {#if wizard.rows.length > 0 && !pending}
-	<div class="alert w-full border border-base-300 bg-base-200">
-		<i class="ph-duotone ph-database text-2xl text-primary"></i>
+	<div class="alert border-base-300 bg-base-200 w-full border">
+		<i class="ph-duotone ph-database text-primary text-2xl"></i>
 		<div class="flex flex-col">
 			<strong>Aktueller Datensatz: {wizard.sourceName || 'Ohne Namen'}</strong>
 			<span class="text-sm">{wizard.rows.length} Zeilen. Eine neue Datei ersetzt ihn.</span>
@@ -121,43 +124,47 @@
 	<div class="grid w-full gap-4 md:grid-cols-2">
 		<button
 			type="button"
-			class="flex items-start gap-4 border border-base-300 bg-base-100 p-5 text-left transition-colors hover:border-primary"
+			class="border-base-300 bg-base-100 hover:border-primary flex items-start gap-4 border p-5 text-left transition-colors"
 			onclick={() => (showEditor = true)}
 		>
-			<i class="ph-duotone ph-keyboard text-3xl text-primary"></i>
+			<i class="ph-duotone ph-keyboard text-primary text-3xl"></i>
 			<span class="flex flex-col gap-1">
 				<span class="font-bold">Einzeln eingeben</span>
-				<span class="text-sm text-base-content/70">
+				<span class="text-base-content/70 text-sm">
 					Für ein Ersatzschild oder eine kurze Liste – weitere Zeilen kannst du danach hinzufügen.
 				</span>
 			</span>
 		</button>
 		<button
 			type="button"
-			class="flex items-start gap-4 border border-base-300 bg-base-100 p-5 text-left transition-colors hover:border-primary"
+			class="border-base-300 bg-base-100 hover:border-primary flex items-start gap-4 border p-5 text-left transition-colors"
 			onclick={loadExample}
 		>
-			<i class="ph-duotone ph-flask text-3xl text-primary"></i>
+			<i class="ph-duotone ph-flask text-primary text-3xl"></i>
 			<span class="flex flex-col gap-1">
 				<span class="font-bold">Mit Beispieldaten ausprobieren</span>
-				<span class="text-sm text-base-content/70">
+				<span class="text-base-content/70 text-sm">
 					Lädt drei Beispielzeilen, um den Generator kennenzulernen.
 				</span>
 			</span>
 		</button>
 	</div>
 
-	<details class="collapse-arrow collapse w-full border border-base-300 bg-base-100">
+	<details class="collapse-arrow border-base-300 bg-base-100 collapse w-full border">
 		<summary class="collapse-title font-bold">
-			<i class="ph-duotone ph-table mr-2 text-primary"></i>
+			<i class="ph-duotone ph-table text-primary mr-2"></i>
 			Vorlage herunterladen
 		</summary>
 		<div class="collapse-content flex flex-col gap-4">
-			<p class="text-sm text-base-content/70">
+			<p class="text-base-content/70 text-sm">
 				Spaltennamen müssen nicht exakt stimmen – beim Hochladen kannst du sie zuordnen. Eine
 				Vorlage hilft trotzdem beim Start.
 			</p>
-			<a href="/sample/badges.csv" download="beispiel-schilder.csv" class="btn btn-outline btn-sm w-fit">
+			<a
+				href="/sample/badges.csv"
+				download="beispiel-schilder.csv"
+				class="btn btn-outline btn-sm w-fit"
+			>
 				<i class="ph-duotone ph-download-simple"></i>
 				Beispiel-CSV
 			</a>

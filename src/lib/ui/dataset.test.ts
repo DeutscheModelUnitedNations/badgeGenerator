@@ -66,7 +66,13 @@ describe('filterRows', () => {
 	]);
 	rows[2].selected = false;
 	const run = (options: Partial<Parameters<typeof filterRows>[1]>) =>
-		filterRows(rows, { filter: 'all', query: '', committee: '', hasIssues: (i) => i === 1, ...options });
+		filterRows(rows, {
+			filter: 'all',
+			query: '',
+			committee: '',
+			hasIssues: (i) => i === 1,
+			...options
+		});
 
 	it('combines filter, committee and search', () => {
 		expect(run({})).toEqual([0, 1, 2]);

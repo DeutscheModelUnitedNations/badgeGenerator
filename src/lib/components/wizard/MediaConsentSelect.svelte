@@ -11,7 +11,9 @@
 	let { value, label, extraClass, onChange }: Props = $props();
 
 	/** An invalid value from the file stays visible until it is corrected */
-	let unknown = $derived(value && !MEDIA_CONSENT_OPTIONS.some((o) => o.value === value) ? value : undefined);
+	let unknown = $derived(
+		value && !MEDIA_CONSENT_OPTIONS.some((o) => o.value === value) ? value : undefined
+	);
 </script>
 
 <select

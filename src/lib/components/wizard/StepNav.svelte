@@ -22,7 +22,7 @@
 </script>
 
 <div
-	class="sticky bottom-0 z-20 -mx-6 flex w-[calc(100%+3rem)] flex-col gap-2 border-t border-base-300 bg-base-100/95 px-6 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between"
+	class="border-base-300 bg-base-100/95 sticky bottom-0 z-20 -mx-6 flex w-[calc(100%+3rem)] flex-col gap-2 border-t px-6 py-4 backdrop-blur sm:flex-row sm:items-center sm:justify-between"
 >
 	<div>
 		{#if onBack}
@@ -33,7 +33,7 @@
 		{/if}
 	</div>
 	<div class="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-		{#if hint}<span class="text-sm text-base-content/70">{hint}</span>{/if}
+		{#if hint}<span class="text-base-content/70 text-sm">{hint}</span>{/if}
 		{#if onNext}
 			<button type="button" class="btn btn-primary" disabled={nextDisabled} onclick={onNext}>
 				{nextLabel}

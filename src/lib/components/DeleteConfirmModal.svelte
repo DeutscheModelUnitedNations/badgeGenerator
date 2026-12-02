@@ -14,8 +14,8 @@
 <Modal {onClose} panelClass="bg-base-100 max-w-sm w-full p-6">
 	<h3 class="dmun-h3 mb-2">Bild löschen?</h3>
 	<p class="text-base-content/70 mb-4">
-		Möchtest du <strong>"{image.title}"</strong> wirklich löschen? Diese Aktion kann nicht
-		rückgängig gemacht werden.
+		Möchtest du <strong>"{image.title}"</strong> wirklich löschen? Diese Aktion kann nicht rückgängig
+		gemacht werden.
 	</p>
 	<div class="flex justify-end gap-2">
 		<button class="btn btn-ghost" onclick={onClose}>Abbrechen</button>

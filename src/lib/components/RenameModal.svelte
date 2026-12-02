@@ -51,7 +51,7 @@
 
 {#if image}
 	<Modal {onClose} panelClass="bg-base-100 max-w-md w-full p-6">
-		<h3 class="text-lg font-bold mb-4">Bild umbenennen</h3>
+		<h3 class="mb-4 text-lg font-bold">Bild umbenennen</h3>
 
 		<form onsubmit={handleSubmit}>
 			<div class="form-control">
@@ -73,7 +73,7 @@
 				{/if}
 			</div>
 
-			<div class="flex justify-end gap-2 mt-6">
+			<div class="mt-6 flex justify-end gap-2">
 				<button type="button" class="btn btn-ghost" onclick={onClose} disabled={isSubmitting}>
 					Abbrechen
 				</button>
@@ -81,7 +81,7 @@
 					{#if isSubmitting}
 						<span class="loading loading-spinner loading-sm"></span>
 					{:else}
-						<i class="ph-duotone ph-check w-4 h-4"></i>
+						<i class="ph-duotone ph-check h-4 w-4"></i>
 					{/if}
 					Speichern
 				</button>

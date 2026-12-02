@@ -1,25 +1,22 @@
 <script lang="ts">
+	import { SvelteSet } from 'svelte/reactivity';
 	import { downloadTemplateCsv, templateColumns } from '$lib/ui/csvTemplate';
 
-	let selectedHeaders = $state<Set<string>>(
-		new Set(templateColumns.filter((c) => c.default).map((c) => c.key))
-	);
+	const selectedHeaders = new SvelteSet(templateColumns.filter((c) => c.default).map((c) => c.key));
 
 	function toggleHeader(key: string) {
-		const next = new Set(selectedHeaders);
-		if (!next.delete(key)) next.add(key);
-		selectedHeaders = next;
+		if (!selectedHeaders.delete(key)) selectedHeaders.add(key);
 	}
 </script>
 
 <!-- Template generator -->
-<div class="w-full bg-base-200 p-6">
+<div class="bg-base-200 w-full p-6">
 	<h3 class="dmun-h3 mb-2">Leere Vorlage erstellen</h3>
-	<p class="text-sm text-base-content/70 mb-3">Wähle die Spalten für deine Vorlage:</p>
+	<p class="text-base-content/70 mb-3 text-sm">Wähle die Spalten für deine Vorlage:</p>
 
-	<div class="space-y-2 mb-4">
-		{#each templateColumns as header}
-			<label class="flex items-start gap-2 cursor-pointer">
+	<div class="mb-4 space-y-2">
+		{#each templateColumns as header (header.key)}
+			<label class="flex cursor-pointer items-start gap-2">
 				<input
 					type="checkbox"
 					class="checkbox checkbox-sm mt-0.5"
@@ -28,7 +25,7 @@
 				/>
 				<div>
 					<span class="font-bold">{header.label}</span>
-					<span class="text-xs text-base-content/60 block">{header.description}</span>
+					<span class="text-base-content/60 block text-xs">{header.description}</span>
 				</div>
 			</label>
 		{/each}
@@ -39,7 +36,7 @@
 		onclick={() => downloadTemplateCsv(selectedHeaders)}
 		disabled={selectedHeaders.size === 0}
 	>
-		<i class="ph-duotone ph-download-simple w-4 h-4"></i>
+		<i class="ph-duotone ph-download-simple h-4 w-4"></i>
 		Vorlage herunterladen
 	</button>
 </div>

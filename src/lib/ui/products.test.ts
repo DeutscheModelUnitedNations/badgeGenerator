@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { itemsPerSheetFor, printHints, productFilename, productInfo, sortProducts } from './products';
+import {
+	itemsPerSheetFor,
+	printHints,
+	productFilename,
+	productInfo,
+	sortProducts
+} from './products';
 
 describe('products', () => {
 	it('names files after product, brand and date', () => {
@@ -20,8 +26,12 @@ describe('products', () => {
 
 	it('gives print hints for the chosen layout', () => {
 		expect(printHints('VERTICAL_BADGE', { layout: 'a4' })).toContain('10 pro A4-Seite.');
-		expect(printHints('VERTICAL_BADGE', { layout: 'single' }).join(' ')).toContain('Eine Seite pro Schild');
+		expect(printHints('VERTICAL_BADGE', { layout: 'single' }).join(' ')).toContain(
+			'Eine Seite pro Schild'
+		);
 		expect(printHints('PLACARD', { layout: 'a4' }).join(' ')).not.toContain('Duplex');
-		expect(printHints('PLACARD', { layout: 'single', hasBackPage: true }).join(' ')).toContain('Duplex');
+		expect(printHints('PLACARD', { layout: 'single', hasBackPage: true }).join(' ')).toContain(
+			'Duplex'
+		);
 	});
 });

@@ -9,7 +9,7 @@
 
 <!-- Zoom slider -->
 <div>
-	<label class="text-sm text-base-content/60 block mb-2">
+	<label class="text-base-content/60 mb-2 block text-sm">
 		Zoom: {Math.round(zoom * 100)}%
 	</label>
 	<input
@@ -20,18 +20,14 @@
 		bind:value={zoom}
 		class="range range-primary range-sm w-full"
 	/>
-	<div class="flex justify-between text-xs text-base-content/50 mt-1">
+	<div class="text-base-content/50 mt-1 flex justify-between text-xs">
 		<span>50%</span>
 		<span>100%</span>
 		<span>200%</span>
 	</div>
 	{#if zoom < 1}
-		<p class="text-xs text-base-content/50 mt-2">
-			Bild wird mit Rand dargestellt
-		</p>
+		<p class="text-base-content/50 mt-2 text-xs">Bild wird mit Rand dargestellt</p>
 	{:else if zoom > 1}
-		<p class="text-xs text-base-content/50 mt-2">
-			Bild wird beschnitten (ziehen zum Verschieben)
-		</p>
+		<p class="text-base-content/50 mt-2 text-xs">Bild wird beschnitten (ziehen zum Verschieben)</p>
 	{/if}
 </div>

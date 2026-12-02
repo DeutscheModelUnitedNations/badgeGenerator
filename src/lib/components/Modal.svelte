@@ -30,9 +30,8 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-	class="fixed inset-0 z-50 flex items-center justify-center bg-neutral/80 p-4"
+	class="bg-neutral/80 fixed inset-0 z-50 flex items-center justify-center p-4"
 	onclick={handleBackdropClick}
 	onkeydown={handleKeydown}
 	role="dialog"

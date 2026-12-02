@@ -19,10 +19,34 @@
 	);
 
 	let stats = $derived([
-		{ label: 'Zeilen', value: wizard.rows.length, icon: 'ph-rows', tone: 'text-primary', target: 'all' },
-		{ label: 'Zum Drucken', value: wizard.selectedIndices.length, icon: 'ph-printer', tone: 'text-primary', target: 'selected' },
-		{ label: 'Fehler', value: errors.length, icon: 'ph-warning-circle', tone: errors.length ? 'text-error' : 'text-success', target: 'issues' },
-		{ label: 'Hinweise', value: warningCount, icon: 'ph-warning', tone: warningCount ? 'text-warning' : 'text-success', target: 'issues' }
+		{
+			label: 'Zeilen',
+			value: wizard.rows.length,
+			icon: 'ph-rows',
+			tone: 'text-primary',
+			target: 'all'
+		},
+		{
+			label: 'Zum Drucken',
+			value: wizard.selectedIndices.length,
+			icon: 'ph-printer',
+			tone: 'text-primary',
+			target: 'selected'
+		},
+		{
+			label: 'Fehler',
+			value: errors.length,
+			icon: 'ph-warning-circle',
+			tone: errors.length ? 'text-error' : 'text-success',
+			target: 'issues'
+		},
+		{
+			label: 'Hinweise',
+			value: warningCount,
+			icon: 'ph-warning',
+			tone: warningCount ? 'text-warning' : 'text-success',
+			target: 'issues'
+		}
 	] satisfies { target: ReviewFilter; [key: string]: unknown }[]);
 
 	function deselectErrors() {
@@ -30,18 +54,21 @@
 	}
 </script>
 
-<div class="grid w-full grid-cols-2 gap-px border border-base-300 bg-base-300 sm:grid-cols-4">
+<div class="border-base-300 bg-base-300 grid w-full grid-cols-2 gap-px border sm:grid-cols-4">
 	{#each stats as stat (stat.label)}
 		<button
 			type="button"
-			class="flex items-center gap-3 bg-base-100 p-4 text-left hover:bg-base-200 {filter === stat.target ? 'outline-2 -outline-offset-2 outline-primary' : ''}"
+			class="bg-base-100 hover:bg-base-200 flex items-center gap-3 p-4 text-left {filter ===
+			stat.target
+				? 'outline-primary outline-2 -outline-offset-2'
+				: ''}"
 			onclick={() => (filter = filter === stat.target ? 'all' : stat.target)}
 			aria-pressed={filter === stat.target}
 		>
 			<i class="ph-duotone {stat.icon} text-3xl {stat.tone}"></i>
 			<span class="flex flex-col">
 				<span class="text-2xl font-bold">{stat.value}</span>
-				<span class="text-xs tracking-wider uppercase text-base-content/70">{stat.label}</span>
+				<span class="text-base-content/70 text-xs tracking-wider uppercase">{stat.label}</span>
 			</span>
 		</button>
 	{/each}
@@ -67,7 +94,9 @@
 				{#if errors.length > 4}<li>… und {errors.length - 4} weitere.</li>{/if}
 			</ul>
 			<div class="flex flex-wrap gap-2">
-				<button class="btn btn-sm" onclick={() => (filter = 'issues')}>Nur betroffene Zeilen zeigen</button>
+				<button class="btn btn-sm" onclick={() => (filter = 'issues')}>
+					Nur betroffene Zeilen zeigen
+				</button>
 				<button class="btn btn-sm" onclick={deselectErrors}>Fehlerhafte Zeilen abwählen</button>
 			</div>
 		</div>

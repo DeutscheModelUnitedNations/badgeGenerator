@@ -11,13 +11,28 @@
 </script>
 
 <div class="flex">
-	<button class="btn btn-square btn-ghost btn-sm" title="Im Formular bearbeiten" aria-label="Zeile {row} im Formular bearbeiten" onclick={onEdit}>
+	<button
+		class="btn btn-square btn-ghost btn-sm"
+		title="Im Formular bearbeiten"
+		aria-label="Zeile {row} im Formular bearbeiten"
+		onclick={onEdit}
+	>
 		<i class="ph-duotone ph-pencil-simple"></i>
 	</button>
-	<button class="btn btn-square btn-ghost btn-sm" title="Duplizieren" aria-label="Zeile {row} duplizieren" onclick={onDuplicate}>
+	<button
+		class="btn btn-square btn-ghost btn-sm"
+		title="Duplizieren"
+		aria-label="Zeile {row} duplizieren"
+		onclick={onDuplicate}
+	>
 		<i class="ph-duotone ph-copy"></i>
 	</button>
-	<button class="btn btn-square btn-ghost btn-sm text-error" title="Löschen" aria-label="Zeile {row} löschen" onclick={onDelete}>
+	<button
+		class="btn btn-square btn-ghost btn-sm text-error"
+		title="Löschen"
+		aria-label="Zeile {row} löschen"
+		onclick={onDelete}
+	>
 		<i class="ph-duotone ph-trash"></i>
 	</button>
 </div>

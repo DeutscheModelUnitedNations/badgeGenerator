@@ -17,7 +17,9 @@
 		aria-hidden="true"
 		class="pointer-events-none absolute -right-24 -bottom-40 h-[24rem] w-auto opacity-60 select-none"
 	/>
-	<div class="relative mx-auto flex w-full max-w-5xl flex-col gap-4 px-6 py-6 sm:flex-row sm:items-center sm:justify-between">
+	<div
+		class="relative mx-auto flex w-full max-w-5xl flex-col gap-4 px-6 py-6 sm:flex-row sm:items-center sm:justify-between"
+	>
 		<a href="/" class="block w-fit" aria-label="Startseite">
 			<img
 				src={cdnUrl(CDN_ASSETS.ui.headerLogo)}
@@ -29,13 +31,26 @@
 			<span class="dmun-stripe"></span>
 			<p class="text-sm font-bold tracking-wider uppercase">Schildgenerator</p>
 			<nav class="flex gap-1" aria-label="Hauptnavigation">
-				<a href="/" class="btn btn-ghost btn-sm border-0 border-b-2 text-white hover:bg-white/10 {page.url.pathname === '/' ? 'border-accent' : 'border-transparent'}"
-					aria-current={page.url.pathname === '/' ? 'page' : undefined}>
+				<a
+					href="/"
+					class="btn btn-ghost btn-sm border-0 border-b-2 text-white hover:bg-white/10 {page.url
+						.pathname === '/'
+						? 'border-accent'
+						: 'border-transparent'}"
+					aria-current={page.url.pathname === '/' ? 'page' : undefined}
+				>
 					<i class="ph-duotone ph-identification-card"></i>
 					Generator
 				</a>
-				<a href="/img" class="btn btn-ghost btn-sm border-0 border-b-2 text-white hover:bg-white/10 {page.url.pathname.startsWith('/img') ? 'border-accent' : 'border-transparent'}"
-					aria-current={page.url.pathname.startsWith('/img') ? 'page' : undefined}>
+				<a
+					href="/img"
+					class="btn btn-ghost btn-sm border-0 border-b-2 text-white hover:bg-white/10 {page.url.pathname.startsWith(
+						'/img'
+					)
+						? 'border-accent'
+						: 'border-transparent'}"
+					aria-current={page.url.pathname.startsWith('/img') ? 'page' : undefined}
+				>
 					<i class="ph-duotone ph-images"></i>
 					Bilderliste
 				</a>
@@ -44,7 +59,7 @@
 	</div>
 </header>
 
-<main class="flex min-h-screen w-full flex-col items-center gap-8 bg-base-100 px-6 py-10">
+<main class="bg-base-100 flex min-h-screen w-full flex-col items-center gap-8 px-6 py-10">
 	{@render children()}
 </main>
 <Footer />

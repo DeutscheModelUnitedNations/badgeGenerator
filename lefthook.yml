@@ -1,6 +1,18 @@
 # Git hooks managed by lefthook (https://lefthook.dev).
 # Installed automatically by `bun install` (see the `prepare` script).
 
+pre-commit:
+  parallel: true
+  jobs:
+    - name: prettier
+      # Formats the staged files and re-stages them
+      glob: '*.{js,ts,svelte,json,css,html,md,yml,yaml}'
+      run: bunx prettier --write --ignore-unknown --log-level warn {staged_files}
+      stage_fixed: true
+    - name: eslint
+      glob: '*.{js,ts,svelte}'
+      run: bunx eslint --no-warn-ignored {staged_files}
+
 pre-push:
   piped: true
   jobs:

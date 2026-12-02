@@ -36,7 +36,14 @@ describe('session store', () => {
 		expect(loadSession(storage)).toBeUndefined();
 		expect(loadSession(undefined)).toBeUndefined();
 		expect(() =>
-			saveSession({ setItem: () => { throw new Error('full'); } } as unknown as Storage, { step: 'data', sourceName: '', rows })
+			saveSession(
+				{
+					setItem: () => {
+						throw new Error('full');
+					}
+				} as unknown as Storage,
+				{ step: 'data', sourceName: '', rows }
+			)
 		).not.toThrow();
 	});
 });

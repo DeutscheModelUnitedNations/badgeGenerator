@@ -66,8 +66,14 @@ describe('DownloadStep', () => {
 		const startedAt = Date.now();
 		vi.spyOn(Date, 'now').mockReturnValue(startedAt + 10_000);
 		reporter.progress(100, 399);
-		reporter.warning({ type: WarningType.SUPERSET, message: 'Zu lang.', details: 'P5', path: ['4', 'name'] });
-		for (let i = 0; i < 9; i++) reporter.warning({ type: WarningType.IMAGE, message: 'Bild fehlt.', path: [] });
+		reporter.warning({
+			type: WarningType.SUPERSET,
+			message: 'Zu lang.',
+			details: 'P5',
+			path: ['4', 'name']
+		});
+		for (let i = 0; i < 9; i++)
+			reporter.warning({ type: WarningType.IMAGE, message: 'Bild fehlt.', path: [] });
 		expect(await screen.findByText(/100\/399 · 25 %/)).toBeInTheDocument();
 		expect(screen.getByText(/noch ca\. \d+ s/)).toBeInTheDocument();
 		reporter.saving();

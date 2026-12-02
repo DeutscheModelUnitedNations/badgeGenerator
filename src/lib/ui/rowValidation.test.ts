@@ -7,17 +7,29 @@ const issues = (row: TableRow, imageTitles?: Set<string>) =>
 
 describe('validateRow', () => {
 	it('accepts a complete row', () => {
-		expect(issues({ name: 'Max', countryAlpha2Code: 'de', mediaConsentStatus: 'NOT_SET' })).toEqual([]);
-		expect(issues({ committee: 'Presse', alternativeImage: 'dmun', countryName: 'DMUN' })).toEqual([]);
+		expect(issues({ name: 'Max', countryAlpha2Code: 'de', mediaConsentStatus: 'NOT_SET' })).toEqual(
+			[]
+		);
+		expect(issues({ committee: 'Presse', alternativeImage: 'dmun', countryName: 'DMUN' })).toEqual(
+			[]
+		);
 	});
 
 	it.each<[string, TableRow, string[]]>([
 		['no name or committee', { countryAlpha2Code: 'DE' }, ['name']],
 		['no country or image', { name: 'Max' }, ['countryAlpha2Code']],
-		['code and image', { name: 'Max', countryAlpha2Code: 'DE', alternativeImage: 'x' }, ['alternativeImage']],
+		[
+			'code and image',
+			{ name: 'Max', countryAlpha2Code: 'DE', alternativeImage: 'x' },
+			['alternativeImage']
+		],
 		['unknown code', { name: 'Max', countryAlpha2Code: 'XX' }, ['countryAlpha2Code']],
 		['image without name', { name: 'Max', alternativeImage: 'dmun' }, ['countryName']],
-		['bad media status', { name: 'Max', countryAlpha2Code: 'DE', mediaConsentStatus: 'JA' as never }, ['mediaConsentStatus']]
+		[
+			'bad media status',
+			{ name: 'Max', countryAlpha2Code: 'DE', mediaConsentStatus: 'JA' as never },
+			['mediaConsentStatus']
+		]
 	])('reports %s', (_, row, fields) => {
 		expect(validateRow(row, 3).map((i) => i.field)).toEqual(fields);
 		expect(validateRow(row, 3).every((i) => i.row === 3 && i.severity === 'error')).toBe(true);

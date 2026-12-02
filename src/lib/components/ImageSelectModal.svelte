@@ -32,7 +32,7 @@
 
 <SearchModal title="Bild auswählen" placeholder="Bild suchen..." bind:query={searchQuery} {onClose}>
 	{#if isLoading}
-		<div class="flex justify-center items-center py-8">
+		<div class="flex items-center justify-center py-8">
 			<span class="loading loading-spinner loading-lg"></span>
 		</div>
 	{:else if error}
@@ -40,10 +40,7 @@
 			<span>{error}</span>
 		</div>
 	{:else if images.length === 0}
-		<EmptyState
-			message="Keine Bilder vorhanden."
-			hint="Lade Bilder in der Bilderliste hoch."
-		/>
+		<EmptyState message="Keine Bilder vorhanden." hint="Lade Bilder in der Bilderliste hoch." />
 	{:else if filteredImages.length === 0}
 		<EmptyState message="Keine Bilder gefunden." />
 	{:else}

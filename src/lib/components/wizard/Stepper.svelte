@@ -31,17 +31,23 @@
 </script>
 
 <nav aria-label="Fortschritt" class="w-full max-w-6xl">
-	<ol class="grid grid-cols-[2fr_1fr_1fr_1fr] border border-base-300 sm:grid-cols-4">
+	<ol class="border-base-300 grid grid-cols-[2fr_1fr_1fr_1fr] border sm:grid-cols-4">
 		{#each items as item (item.id)}
 			<li class="border-base-300 [&:not(:first-child)]:border-l">
 				<button
 					type="button"
-					class="flex h-full w-full items-center gap-3 px-3 py-3 text-left transition-opacity sm:px-4 {BUTTON_CLASS[item.state]}"
+					class="flex h-full w-full items-center gap-3 px-3 py-3 text-left transition-opacity sm:px-4 {BUTTON_CLASS[
+						item.state
+					]}"
 					aria-current={item.state === 'current' ? 'step' : undefined}
 					disabled={!item.enabled}
 					onclick={() => wizard.goTo(item.id)}
 				>
-					<span class="flex h-8 w-8 shrink-0 items-center justify-center border text-sm font-bold {NUMBER_CLASS[item.state]}">
+					<span
+						class="flex h-8 w-8 shrink-0 items-center justify-center border text-sm font-bold {NUMBER_CLASS[
+							item.state
+						]}"
+					>
 						{#if item.state === 'done'}
 							<i class="ph-duotone ph-check" aria-hidden="true"></i>
 						{:else}

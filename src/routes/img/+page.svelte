@@ -31,9 +31,7 @@
 	let toastMessage = $state('');
 	let toastType = $state<'success' | 'error'>('success');
 
-	let filteredImages = $derived(
-		data.images.filter((img) => matchesQuery(img.title, searchQuery))
-	);
+	let filteredImages = $derived(data.images.filter((img) => matchesQuery(img.title, searchQuery)));
 
 	// Persist view mode preference
 	$effect(() => {
@@ -118,11 +116,11 @@
 	<title>Bilderliste</title>
 </svelte:head>
 
-<div class="container mx-auto px-4 py-6 max-w-6xl">
+<div class="container mx-auto max-w-6xl px-4 py-6">
 	<ImageListIntro count={data.images.length} />
 
 	<!-- Upload area -->
-	<div class="flex justify-center mb-8">
+	<div class="mb-8 flex justify-center">
 		<DropZone onUpload={handleUpload} />
 	</div>
 
@@ -139,7 +137,7 @@
 
 	<!-- Search result info -->
 	{#if searchQuery && filteredImages.length !== data.images.length}
-		<p class="text-sm text-base-content/60 mb-4">
+		<p class="text-base-content/60 mb-4 text-sm">
 			{filteredImages.length} von {data.images.length} Bildern
 		</p>
 	{/if}

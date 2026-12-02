@@ -9,16 +9,16 @@
 	let { items, src, label, onSelect }: Props = $props();
 </script>
 
-<div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
-	{#each items as item}
+<div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+	{#each items as item, i (i)}
 		<button
 			type="button"
-			class="group relative aspect-[4/3] bg-base-200 overflow-hidden hover:ring-2 hover:ring-primary focus:ring-2 focus:ring-primary transition-all"
+			class="group bg-base-200 hover:ring-primary focus:ring-primary relative aspect-[4/3] overflow-hidden transition-all hover:ring-2 focus:ring-2"
 			onclick={() => onSelect(item)}
 		>
-			<img src={src(item)} alt={label(item)} class="w-full h-full object-cover" />
-			<div class="absolute inset-x-0 bottom-0 bg-neutral/90 p-2">
-				<p class="text-white text-xs truncate">{label(item)}</p>
+			<img src={src(item)} alt={label(item)} class="h-full w-full object-cover" />
+			<div class="bg-neutral/90 absolute inset-x-0 bottom-0 p-2">
+				<p class="truncate text-xs text-white">{label(item)}</p>
 			</div>
 		</button>
 	{/each}

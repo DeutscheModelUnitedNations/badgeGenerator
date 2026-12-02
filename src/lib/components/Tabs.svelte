@@ -13,13 +13,13 @@
 </script>
 
 <div role="tablist" class="tabs-box tabs w-full max-w-5xl">
-	{#each tabs as { title, value, icon }}
+	{#each tabs as { title, value, icon } (value)}
 		<button
 			role="tab"
 			class="tab flex-1 {activeTab === value && 'tab-active'} {disabled && 'tab-disabled'}"
 			onclick={() => (activeTab = value)}
 		>
-			{#if icon}<i class="{icon} w-4 h-4 mr-2"></i>{/if}
+			{#if icon}<i class="{icon} mr-2 h-4 w-4"></i>{/if}
 			{title}
 		</button>
 	{/each}

@@ -39,10 +39,13 @@
 	let hints = $derived(mappingHints(unmappedFields(mapping)));
 </script>
 
-<section class="flex w-full flex-col gap-4 border border-base-300 bg-base-100 p-6" aria-labelledby="mapping-title">
+<section
+	class="border-base-300 bg-base-100 flex w-full flex-col gap-4 border p-6"
+	aria-labelledby="mapping-title"
+>
 	<div class="flex flex-col gap-1">
 		<h2 id="mapping-title" class="dmun-h2">Spalten zuordnen</h2>
-		<p class="text-sm text-base-content/70">
+		<p class="text-base-content/70 text-sm">
 			<strong>{sourceName}</strong> · {sheet.rows.length} Zeilen. Sag uns, welche Spalte was enthält –
 			Vorschläge sind schon ausgefüllt. Die Zuordnung wird für Dateien mit denselben Spalten gemerkt.
 		</p>
@@ -61,7 +64,7 @@
 				{#each sheet.headers as header (header)}
 					<tr class={mapping[header] ? '' : 'opacity-60'}>
 						<td class="font-bold">{header}</td>
-						<td class="text-sm text-base-content/70">
+						<td class="text-base-content/70 text-sm">
 							{samples(header).join(' · ') || '(leer)'}
 						</td>
 						<td>
@@ -97,7 +100,12 @@
 
 	<div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 		<button type="button" class="btn btn-ghost" onclick={onCancel}>Abbrechen</button>
-		<button type="button" class="btn btn-primary" disabled={mappedCount === 0} onclick={() => onConfirm(mapping)}>
+		<button
+			type="button"
+			class="btn btn-primary"
+			disabled={mappedCount === 0}
+			onclick={() => onConfirm(mapping)}
+		>
 			{sheet.rows.length} Zeilen übernehmen
 			<i class="ph-duotone ph-arrow-right"></i>
 		</button>

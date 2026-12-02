@@ -26,7 +26,10 @@
 	/** Cells copied from a spreadsheet can be pasted anywhere on the page. */
 	function handleWindowPaste(e: ClipboardEvent) {
 		const target = e.target;
-		if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) {
+		if (
+			target instanceof Element &&
+			target.closest('input, textarea, select, [contenteditable="true"]')
+		) {
 			return;
 		}
 		const file = e.clipboardData?.files?.[0];
@@ -58,7 +61,9 @@
 	tabindex="0"
 	aria-label="Teilnehmendenliste hochladen"
 	class="flex w-full cursor-pointer flex-col items-center gap-4 border-2 border-dashed p-10 text-center transition-colors
-		{isDragging ? 'border-primary bg-primary/10' : 'border-base-300 bg-base-200/40 hover:border-primary'}"
+		{isDragging
+		? 'border-primary bg-primary/10'
+		: 'border-base-300 bg-base-200/40 hover:border-primary'}"
 	ondragenter={(e) => {
 		e.preventDefault();
 		isDragging = true;
@@ -80,14 +85,16 @@
 		onchange={handleSelect}
 		data-testid="spreadsheet-input"
 	/>
-	<i class="ph-duotone ph-file-xls text-6xl text-primary" aria-hidden="true"></i>
+	<i class="ph-duotone ph-file-xls text-primary text-6xl" aria-hidden="true"></i>
 	<div>
 		<p class="text-lg font-bold">
 			{isDragging ? 'Datei loslassen' : 'Teilnehmendenliste hierher ziehen oder klicken'}
 		</p>
-		<p class="text-sm text-base-content/70">Excel (.xlsx, .xls) oder CSV – die erste Zeile enthält die Spaltennamen</p>
+		<p class="text-base-content/70 text-sm">
+			Excel (.xlsx, .xls) oder CSV – die erste Zeile enthält die Spaltennamen
+		</p>
 	</div>
-	<div class="flex flex-wrap items-center justify-center gap-2 text-sm text-base-content/70">
+	<div class="text-base-content/70 flex flex-wrap items-center justify-center gap-2 text-sm">
 		<span>oder Zellen aus Excel / Google Sheets kopieren und</span>
 		<button
 			type="button"

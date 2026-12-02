@@ -31,7 +31,10 @@
 {#if sheetProducts.length > 0}
 	<div class="grid gap-3 sm:grid-cols-2">
 		{#each LAYOUTS as layout (layout.value)}
-			<ChoiceCard active={wizard.design.sheetLayout === layout.value} extraClass="items-start gap-3">
+			<ChoiceCard
+				active={wizard.design.sheetLayout === layout.value}
+				extraClass="items-start gap-3"
+			>
 				<input
 					type="radio"
 					class="radio radio-primary radio-sm mt-1"
@@ -41,8 +44,10 @@
 				/>
 				<span class="flex flex-col gap-1">
 					<span class="font-bold"><i class="ph-duotone {layout.icon} mr-1"></i>{layout.title}</span>
-					<span class="text-sm text-base-content/70">{layout.description}</span>
-					{#if layout.value === 'a4'}<span class="text-xs text-base-content/60">{perSheet}</span>{/if}
+					<span class="text-base-content/70 text-sm">{layout.description}</span>
+					{#if layout.value === 'a4'}<span class="text-base-content/60 text-xs">
+							{perSheet}
+						</span>{/if}
 				</span>
 			</ChoiceCard>
 		{/each}
@@ -50,10 +55,16 @@
 {/if}
 {#if usesTrim}
 	<label class="flex cursor-pointer items-center gap-3">
-		<input type="checkbox" class="toggle toggle-primary toggle-sm" bind:checked={wizard.design.showTrimBorder} />
+		<input
+			type="checkbox"
+			class="toggle toggle-primary toggle-sm"
+			bind:checked={wizard.design.showTrimBorder}
+		/>
 		<span>
 			<span class="font-bold">Schnittrand anzeigen</span>
-			<span class="block text-sm text-base-content/70">Dünne graue Linie am Rand jedes Schilds als Schneidehilfe.</span>
+			<span class="text-base-content/70 block text-sm">
+				Dünne graue Linie am Rand jedes Schilds als Schneidehilfe.
+			</span>
 		</span>
 	</label>
 {/if}

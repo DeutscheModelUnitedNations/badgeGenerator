@@ -49,9 +49,7 @@
 
 	// Back to the first page whenever the filter changes
 	$effect(() => {
-		filter;
-		query;
-		committee;
+		void [filter, query, committee];
 		page = 0;
 	});
 	$effect(() => {
@@ -77,7 +75,9 @@
 		page = Math.floor(index / PAGE_SIZE);
 		highlight = index;
 		await tick();
-		document.getElementById(`row-${index}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+		document
+			.getElementById(`row-${index}`)
+			?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
 		setTimeout(() => {
 			if (highlight === index) highlight = undefined;
 		}, 2500);
@@ -135,13 +135,20 @@
 	});
 </script>
 
-<StepHeader title="Daten prüfen" subtitle="{wizard.sourceName} · Tippfehler direkt in der Tabelle korrigieren, Zeilen zum Drucken auswählen.">
+<StepHeader
+	title="Daten prüfen"
+	subtitle="{wizard.sourceName} · Tippfehler direkt in der Tabelle korrigieren, Zeilen zum Drucken auswählen."
+>
 	{#snippet actions()}
 		<button class="btn btn-outline btn-sm" onclick={() => (editing = 'new')}>
 			<i class="ph-duotone ph-plus"></i>
 			Zeile hinzufügen
 		</button>
-		<button class="btn btn-outline btn-sm" onclick={exportCsv} title="Korrigierte Daten als CSV speichern, z. B. um sie in die Quelle zu übernehmen">
+		<button
+			class="btn btn-outline btn-sm"
+			onclick={exportCsv}
+			title="Korrigierte Daten als CSV speichern, z. B. um sie in die Quelle zu übernehmen"
+		>
 			<i class="ph-duotone ph-file-csv"></i>
 			Als CSV speichern
 		</button>
@@ -170,11 +177,21 @@
 
 {#if pageCount > 1}
 	<div class="join">
-		<button class="join-item btn btn-sm" disabled={page === 0} onclick={() => page--} aria-label="Vorherige Seite">
+		<button
+			class="join-item btn btn-sm"
+			disabled={page === 0}
+			onclick={() => page--}
+			aria-label="Vorherige Seite"
+		>
 			<i class="ph-duotone ph-caret-left"></i>
 		</button>
 		<span class="join-item btn btn-sm pointer-events-none">Seite {page + 1} / {pageCount}</span>
-		<button class="join-item btn btn-sm" disabled={page >= pageCount - 1} onclick={() => page++} aria-label="Nächste Seite">
+		<button
+			class="join-item btn btn-sm"
+			disabled={page >= pageCount - 1}
+			onclick={() => page++}
+			aria-label="Nächste Seite"
+		>
 			<i class="ph-duotone ph-caret-right"></i>
 		</button>
 	</div>
@@ -186,7 +203,8 @@
 	onNext={() => wizard.goTo('design')}
 	nextLabel="Weiter zur Gestaltung"
 	nextDisabled={!wizard.canEnter('design')}
-	hint={nextHint ?? `${wizard.selectedIndices.length} ${wizard.selectedIndices.length === 1 ? 'Schild' : 'Schilder'}`}
+	hint={nextHint ??
+		`${wizard.selectedIndices.length} ${wizard.selectedIndices.length === 1 ? 'Schild' : 'Schilder'}`}
 />
 
 {#if editing !== undefined}
